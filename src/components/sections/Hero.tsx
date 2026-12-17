@@ -1,117 +1,102 @@
-import { ArrowRight, ChevronDown } from 'lucide-react'
-import type { MouseEvent } from 'react'
+import { useRef, type CSSProperties } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { usePrefersReducedMotion } from '@/lib/motion'
 
-import { Button } from '@/components/ui/button'
 import { useI18n } from '@/content/i18n'
-import { scrollToId } from '@/lib/scroll'
+import { HeroActor } from './HeroActor'
 
-// Chegada única da Hero: nome, tagline, CTA e indicador de scroll usam o
-// mesmo keyframe (`hero-reveal`, src/index.css) e o mesmo easing autoral
-// (`--motion-ease`), mas com duração/atraso próprios da Hero (1000ms, em vez
-// do token compartilhado de 400ms) — um evento único por visita pode ser
-// mais lento e refinado sem afetar a cadência das revelações por interação
-// em Trabalhos/Galeria, que continuam usando --motion-duration normalmente.
-// CTA e indicador dividem o mesmo atraso (280ms) em vez de ganhar um terceiro
-// valor novo — os dois fecham a mesma "onda" final da entrada (docs/design-
-// system.md, "Motion": reutilizar os próprios tokens como atraso, nunca
-// inventar uma nova constante de intervalo).
-const HERO_REVEAL_NAME =
-  'animate-[hero-reveal_1000ms_var(--motion-ease)_both] motion-reduce:animate-none'
-const HERO_REVEAL_TAGLINE =
-  'animate-[hero-reveal_1000ms_var(--motion-ease)_140ms_both] motion-reduce:animate-none'
-const HERO_REVEAL_LATE =
-  'animate-[hero-reveal_1000ms_var(--motion-ease)_280ms_both] motion-reduce:animate-none'
+// Hero v3 — réplica estrutural da Hero de vonder.ai (docs/design.md §8 Hero).
+// Camadas, de trás para a frente: plate com luz de estúdio e grão →
+// wordmark "CALZONI" + "Lucas" → ator recortado. As duas palavras ficam
+// ATRÁS do ator: a cabeça cobre o meio do sobrenome e o ombro pode cobrir o
+// primeiro nome — é esse recorte que dá a leitura de capa de revista.
+//
+// Sem texto sobre o ator. O ator não tem chegada (a cena já está montada,
+// como na referência); o nome tem: as letras de "CALZONI" sobem uma a uma
+// de trás de uma linha invisível, e "Lucas" sobe em seguida (ver
+// `.name-rise` em index.css). É CSS puro — começa no primeiro quadro, sem
+// esperar o JavaScript — e não existe sob reduced motion.
 
 export function Hero() {
   const { dictionary } = useI18n()
+  const reducedMotion = usePrefersReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
 
-  function handleCtaClick(event: MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault()
-    scrollToId('work')
-  }
+  // Parallax leve no scroll: o ator sobe mais rápido que as palavras,
+  // separando os planos. Ligado ao scroll, nunca autônomo; desligado sob
+  // reduced motion.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const actorY = useTransform(scrollYProgress, [0, 1], ['0%', '-10%'])
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], ['0%', '-4%'])
 
   return (
     <section
       id="hero"
-      className="section-dark relative min-h-screen overflow-hidden bg-background text-foreground"
+      data-tone="dark"
+      ref={sectionRef}
+      className="film-grain relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-plate text-paper [--mast-top:max(5.5rem,10svh)]"
     >
-      {/* Retrato full-bleed único — sem coluna, sem overlay lateral, sem
-          glow. `brightness-50` (direto na imagem) é o único recurso de
-          contraste/atmosfera, como na composição original. Recorte já
-          validado: 65% centraliza o rosto em telas estreitas (a foto é
-          paisagem, 1672×941 — bem mais larga que qualquer viewport de
-          celular); a partir de `sm` volta ao centro padrão. */}
-      <img
-        src="/assets/images/hero-portrait.webp"
-        alt=""
-        width={1672}
-        height={941}
-        className="absolute inset-0 size-full object-cover [object-position:65%_center] brightness-50 sm:object-center"
-      />
-
-      {/* Overlay vertical simples (não lateral) — só reforça a legibilidade
-          do texto no terço inferior, onde ele agora fica ancorado em todos
-          os breakpoints. */}
+      {/* Luz de estúdio no plate (docs/design.md §3). O ator foi filmado em
+          fundo claro e chega com luz alta; num plate liso ele parece colado.
+          Uma área mais clara atrás dele, caindo para cantos mais escuros,
+          dá ao plate a mesma fonte de luz do vídeo — é o que a foto de
+          fundo da referência faz. Estática: ambientação, não animação. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[1] bg-gradient-to-b from-transparent to-black/40"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_55%_75%_at_50%_42%,#8a877c_0%,#706e65_48%,#4b4b44_100%)]"
       />
 
-      {/* Conteúdo — ancorado no terço inferior, alinhado à esquerda, em
-          todos os breakpoints (a foto voltou a ser full-bleed em todos, não
-          só mobile). Organização/hierarquia inspirada na referência: nome em
-          duas linhas com entrelinha fechada, subtítulo em caixa alta com
-          tracking aberto, CTA discreto — sem copiar a composição dividida.
-          `mx-auto max-w-[1440px]` + os mesmos `px-6 sm:px-10 lg:px-16` da
-          Navbar (`src/components/layout/Navbar.tsx`) — mesmo sistema de
-          container dos dois, para que "Lucas Calzoni" da Hero comece
-          exatamente sob o wordmark da Navbar em qualquer largura de tela,
-          inclusive acima de 1440px (onde a Navbar já centralizava seu
-          conteúdo, mas a Hero, sem o `max-w`, ficava colada à borda real da
-          viewport). */}
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-[1440px] flex-col justify-end px-6 pb-20 sm:px-10 sm:pb-24 lg:px-16 lg:pb-28">
-        <div className="flex flex-col items-start gap-5 text-left sm:gap-6 lg:gap-8">
-          <h1
-            className={`font-display text-h1 leading-[0.9] font-medium ${HERO_REVEAL_NAME}`}
-          >
-            <span className="block">Lucas</span>
-            {/* --accent (valor atual, inalterado) para contraste discreto
-                entre as duas partes do nome — não é uma cor nova, é o mesmo
-                acento já usado em links/foco/borda do CTA logo abaixo. */}
-            <span className="block text-accent">Calzoni</span>
-          </h1>
+      <h1 className="sr-only">{dictionary.hero.title}</h1>
 
-          <p
-            className={`max-w-md text-hero-tagline uppercase tracking-[0.15em] ${HERO_REVEAL_TAGLINE}`}
-          >
-            {dictionary.hero.tagline}
-          </p>
-
-          {/* Tamanho/área clicável aumentados sobre a base do Button
-              (`variant="outline" size="lg"` continua fornecendo a mecânica
-              de foco/hover) — `size="lg"` do componente compartilhado usa
-              `text-sm`/`h-9` fixos em todas as variantes de tamanho (não há
-              um "xl"); aqui apenas o necessário para o CTA ganhar presença
-              nesta seção é sobrescrito via className, sem editar o
-              componente `Button` em si. */}
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className={`h-12 gap-2.5 px-6 text-base border-accent bg-transparent text-foreground hover:bg-accent/10 ${HERO_REVEAL_LATE}`}
-          >
-            <a href="#work" onClick={handleCtaClick}>
-              {dictionary.hero.ctaLabel}
-              <ArrowRight data-icon="inline-end" className="size-5" />
-            </a>
-          </Button>
-        </div>
-      </div>
-
-      <ChevronDown
+      {/* Wordmark + primeiro nome. O bloco tem a largura do próprio
+          "CALZONI" (`w-fit mx-auto`), então "Lucas", alinhado à esquerda
+          dentro dele, começa no eixo do "C" em qualquer tela. "Lucas" tem
+          metade do corpo do sobrenome (10vw contra 20vw — o clamp de
+          --text-mast dividido por dois). `aria-hidden`: o <h1> acima já diz
+          o nome completo. */}
+      <motion.div
         aria-hidden="true"
-        className={`absolute bottom-8 left-1/2 z-10 size-6 -translate-x-1/2 ${HERO_REVEAL_LATE}`}
-      />
+        style={reducedMotion ? undefined : { y: wordmarkY }}
+        className="absolute inset-x-0 top-[var(--mast-top)] select-none"
+      >
+        <div className="mx-auto w-fit">
+          <p className="name-line text-mast font-display font-normal uppercase">
+            {Array.from('Calzoni').map((letter, index) => (
+              <span key={index} className="name-rise" style={{ '--i': index } as CSSProperties}>
+                {letter}
+              </span>
+            ))}
+          </p>
+          <p className="name-line mt-[0.5vw] font-display text-[clamp(1.5rem,10vw,11rem)] leading-[0.9] tracking-[-0.02em]">
+            <span className="name-rise" style={{ '--i': 9 } as CSSProperties}>
+              {dictionary.hero.firstName}
+            </span>
+          </p>
+        </div>
+      </motion.div>
+
+      {/* Ator. Posição calculada para a cabeça cobrir a metade inferior das
+          letras em qualquer proporção de tela: o topo da cabeça está a 14,4%
+          da altura do quadro (medido no último quadro do vídeo), e o meio das
+          letras fica ~7,5vw abaixo do topo do wordmark (altura de versal ≈
+          0,7 × 20vw ÷ 2). Wordmark escala em vw e ator em svh; só essa conta
+          mantém o encaixe nas duas.
+
+          Enquadramento fechado (190svh no desktop): na referência o sujeito
+          está próximo, cabeça e peito dominando a tela.
+
+          Gradação (`filter`): o vídeo é high-key de estúdio; baixar um pouco
+          a luz e aquecer de leve o encaixa no plate oliva. */}
+      <motion.div
+        aria-hidden="true"
+        style={reducedMotion ? undefined : { y: actorY }}
+        className="pointer-events-none absolute inset-x-0 top-[calc(var(--mast-top)+7.5vw-0.144*var(--actor-h))] flex h-[var(--actor-h)] justify-center [--actor-h:140svh] [filter:brightness(0.9)_contrast(1.05)_saturate(0.88)_sepia(0.1)] sm:[--actor-h:190svh]"
+      >
+        <HeroActor reducedMotion={reducedMotion} />
+      </motion.div>
     </section>
   )
 }

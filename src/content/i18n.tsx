@@ -33,7 +33,7 @@ interface SkillGroup {
 }
 
 interface Statement {
-  /** Primeiras palavras da declaração — recebem a aparição única de acento da seção. */
+  /** Primeiras palavras da declaração — recebem o sublinhado editorial (v3). */
   accent: string
   /** Restante da frase, incluindo o espaço inicial que a separa do trecho acentuado. */
   rest: string
@@ -66,14 +66,13 @@ export type SheetFieldKey = keyof SheetFields
 
 export interface Dictionary {
   hero: {
-    tagline: string
-    ctaLabel: string
+    /** Texto do <h1> real (o wordmark gigante é decorativo). */
+    title: string
+    /** Primeiro nome sob o wordmark, alinhado ao "C". */
+    firstName: string
   }
   about: {
     statement: Statement
-    plate: {
-      alt: string
-    }
     bio: readonly string[]
     sheet: {
       label: string
@@ -108,10 +107,10 @@ export interface Dictionary {
     }
   }
   gallery: {
-    reelLabel: string
+    /** Rótulo da linha do reel no dossiê de Sobre. */
+    reelHeading: string
     reelPlayLabel: string
     reelTitle: string
-    reelPending: string
     expandLabel: string
     previous: string
     next: string
@@ -127,14 +126,20 @@ export interface Dictionary {
       about: string
       work: string
       gallery: string
+      reel: string
       contact: string
     }
     openMenu: string
     closeMenu: string
+    /** Rótulos visíveis do botão de menu (voz de micro-rótulo). */
+    menuLabel: string
+    closeLabel: string
     menuTitle: string
     menuDescription: string
   }
   footer: {
+    /** Micro-rótulo sobre o e-mail, no Contato. */
+    projects: string
     backToTop: string
     developedByPrefix: string
     channelPending: string

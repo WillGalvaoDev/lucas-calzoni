@@ -8,6 +8,11 @@
    por não ter uso atual (ver docs/design.md). */
 @import '@fontsource-variable/newsreader/standard.css';
 @import '@fontsource-variable/manrope';
+/* v3 (docs/design.md §4): o itálico passa a ser o segundo registro da voz
+   serifada — frases de efeito e rubricas da Hero. */
+@import '@fontsource-variable/newsreader/standard-italic.css';
+/* Estilos mínimos exigidos pelo Lenis (rolagem suave, docs/design.md §7). */
+@import 'lenis/dist/lenis.css';
 
 :root {
   /* Raw design tokens — docs/design.md (Cores) */
@@ -43,96 +48,71 @@
      minimalist direction. */
   --radius: 0.375rem;
 
-  /* Convenção única de motion — docs/design.md ("Motion"). Reutilizada
-     por toda animação de revelação do site (Trabalhos, Galeria, futuras). */
-  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-duration: 400ms;
-  --motion-duration-fast: 200ms;
+
+  /* ---- v3 "agência" (docs/design.md §3 e §7) ----
+     Tokens novos convivem com os da v2 enquanto as seções são migradas uma a
+     uma (docs/implementation.md §2.8). Nenhuma seção v2 lê estes valores. */
+  --ink: #0f0f0f;
+  --paper: #efeee9;
+  --stone: #efede8;
+  --plate: #6f6d64;
+  /* Texto secundário v3 (docs/design.md §3): sobre branco/papel e sobre ink. */
+  --muted-ink: #6b6b66;
+  --muted-paper: #9a9992;
+  --line: #e2e0da;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Radix Collapsible/Accordion só anima o fechamento se detectar uma
-   `animation` CSS nomeada (transition sozinha não cobre o desmonte via
-   Presence) — ver docs/design.md ("Motion"). Usada pela seção
-   Trabalhos para a revelação em cortina (máscara horizontal). */
-@keyframes curtain-reveal-open {
-  from {
-    height: 0;
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
+/* Entrada do nome na Hero (docs/design.md §8 Hero). Cada letra de CALZONI
+   sobe de 110% da própria altura até o lugar, 90ms depois da anterior, com
+   a curva de chegada da casa; "Lucas" sobe por último, inteiro (--i: 9).
+   A linha corta só por BAIXO (`clip-path` com folga negativa em cima e nas
+   laterais) — as serifas e o topo das versais nunca são aparados, e a letra
+   parece emergir de uma linha de horizonte. Sem animação sob reduced motion:
+   o nome já nasce no lugar. */
+.name-line {
+  clip-path: inset(-0.5em -0.2em 0 -0.2em);
+}
+.name-rise {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .name-rise {
+    animation: name-rise 1.6s var(--ease-out) both;
+    animation-delay: calc(250ms + var(--i) * 90ms);
   }
 }
-
-@keyframes curtain-reveal-close {
+@keyframes name-rise {
   from {
-    height: var(--radix-accordion-content-height);
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
+    transform: translateY(110%);
   }
   to {
-    height: 0;
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-}
-
-/* Chegada única da Hero (nome, tagline, indicador de scroll) — fade + leve
-   deslocamento vertical, sem clip-path/height (desnecessários para um texto).
-   Roda uma vez no carregamento da página; nenhum elemento da Hero permanece
-   animado depois disso — sem zoom contínuo, parallax ou loop (docs/design.md,
-   "Hero"). Mesmos tokens de duração/easing de "Motion". */
-@keyframes hero-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* Troca de imagem na Galeria (palco principal e lightbox) — entrada apenas
-   (a foto anterior é substituída no DOM sem animação de saída, via `key`);
-   sem componente de `height` porque o contêiner já tem altura própria
-   (`max-h-*`), diferente do Accordion acima. Mesmos tokens de duração/easing
-   de "Motion" (docs/design.md). */
-@keyframes gallery-image-reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-    transform: translateX(8px);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-    transform: translateX(0);
-  }
+/* Componente <stacked-alpha-video> (vídeo do ator): estável antes do JS
+   registrar o elemento — o <video> interno nunca é exibido, só serve de
+   fonte de quadros para o canvas WebGL. */
+stacked-alpha-video {
+  display: block;
+}
+stacked-alpha-video video {
+  display: none;
 }
 
-/* Cinematic dark sections (Hero, Galeria) — docs/design.md (Modo escuro).
-   Scoped override, not a global/user dark-mode toggle. --background/--foreground
-   are the two tokens the doc actually defines for dark sections. --muted/--border
-   added in Item 10 (Galeria) for the photo/reel placeholder cards — derived only
-   from --foreground/--background via color-mix, no new color introduced.
-   --muted-foreground: valor explícito (não color-mix) — o token de texto
-   secundário nunca havia sido redefinido para fundos escuros, então
-   `text-muted-foreground` (ex.: contador "01/08" da Galeria) herdava o valor
-   claro (#6B675F, calibrado para #FAF9F6) e caía para 3.35:1 de contraste
-   sobre #111110. #8F8B83 mantém o mesmo matiz neutro-quente da paleta e
-   garante 5.57:1 sobre #111110 (acima do mínimo AA de 4.5:1). Qualquer
-   consumidor existente ou futuro de `text-muted-foreground` dentro de uma
-   seção escura passa a usar este valor automaticamente, sem alteração local. */
-.section-dark {
-  --background: #111110;
-  --foreground: #faf9f6;
-  --muted: color-mix(in oklch, var(--foreground) 12%, var(--background));
-  --border: color-mix(in oklch, var(--foreground) 18%, var(--background));
-  --muted-foreground: #8f8b83;
+/* Grão de película (Hero, Footer — docs/design.md §3): ruído estático gerado
+   por feTurbulence, sem imagem externa. Estático por definição: textura, não
+   animação. */
+.film-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -154,6 +134,13 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-stone: var(--stone);
+  --color-plate: var(--plate);
+  --color-muted-ink: var(--muted-ink);
+  --color-muted-paper: var(--muted-paper);
+  --color-line: var(--line);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -164,60 +151,32 @@
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Newsreader Variable', ui-serif, serif;
 
-  /* Curva revisada — a anterior (clamp(2.5rem, 5.5vw, 5rem)) ficava travada
-     no piso de 2.5rem (40px) em qualquer largura abaixo de ~727px: o termo
-     `5.5vw` sozinho nunca ultrapassava o piso antes disso, então o H1 era, na
-     prática, um valor fixo de 40px em todo o mobile e boa parte do tablet —
-     pequeno demais para ser o principal ponto focal ao lado da fotografia.
-     O termo combinado `2rem + 5vw` cresce desde a largura mínima real (48px
-     em 320px, ~54px em 430px — dentro da faixa 44–56px pedida) e mantém o
-     mesmo teto de 5rem (80px) em desktop, preservando o tamanho já aprovado
-     lá. */
-  --text-h1: clamp(2.75rem, 2rem + 5vw, 5rem);
-  --text-h1--line-height: 1.15;
-  --text-h1--letter-spacing: -0.015em;
+  /* v3 (docs/design.md §4.1): declaração centralizada de Sobre, com
+     palavras reveladas pelo scroll. Mais leve e menor que a v2 — na
+     referência a declaração é texto de leitura, não título. */
+  --text-statement: clamp(1.5rem, 2.6vw, 2.5rem);
+  --text-statement--line-height: 1.2;
+  --text-statement--letter-spacing: -0.01em;
 
-  --text-h2: clamp(1.75rem, 3.5vw, 3rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.015em;
-
-  --text-h3: clamp(1.125rem, 1.5vw, 1.5rem);
-  --text-h3--line-height: 1.2;
-
-  /* Declaração de abertura do dossiê (Sobre) — token exclusivo dessa seção
-     (docs/design.md, "Tipografia"). O piso é o mesmo de --text-h2
-     (28px), onde o mobile não comporta mais; o teto vai a 60px para
-     materializar a hierarquia declarada: Hero 80px > Sobre 60px > Contato
-     48px. Reaproveitar --text-h2 (teto 48px) empataria Sobre com o Contato e
-     a promoção da seção a carro-chefe ficaria sem expressão tipográfica.
-     Não estender a outras seções sem nova decisão. */
-  --text-statement: clamp(1.75rem, 3.6vw + 0.5rem, 3.75rem);
-  --text-statement--line-height: 1.05;
-  --text-statement--letter-spacing: -0.015em;
-
-  /* Título de item de lista editorial (hoje só Trabalhos) — papel distinto
-     de --text-h3 (rubrica genérica de subtítulo, sem outro consumidor):
-     aqui o título precisa competir visualmente com ano/categoria na mesma
-     linha. A curva de --text-h3 fica achatada em 18px abaixo de 1200px de
-     viewport (1.5vw só ultrapassa o piso de 1.125rem a partir daí) — por
-     isso um token próprio, com curva que realmente cresce nas larguras
-     comuns, em vez de alargar --text-h3 e afetar qualquer subtítulo
-     genérico futuro que venha a usá-lo (docs/design.md, "Tipografia").
-     Mesmo peso (500) e família de --text-h3 — só o tamanho muda. */
-  --text-list-title: clamp(1.25rem, 2.2vw, 1.75rem);
-  --text-list-title--line-height: 1.2;
-
-  /* Tagline da Hero — único consumidor, mas precisa escalar em proporção ao
-     H1 (fluido) em vez de saltar entre dois valores fixos
-     (text-base/sm:text-lg): antes a razão H1:tagline ia de ~2.5x em mobile
-     para ~4.4x em desktop, porque só o H1 crescia com a viewport. */
-  --text-hero-tagline: clamp(1.125rem, 1.9vw, 1.375rem);
-
-  /* Tracking da voz do metadado (docs/design.md, "As duas vozes") —
-     mesmo valor já usado ad-hoc no subtítulo da Hero (tracking-[0.15em]),
-     agora nomeado como token compartilhado no primeiro consumidor que
-     realmente precisa reutilizá-lo (canais de contato, Etapa 4), conforme
-     combinado na Etapa 2. A Hero continua com o valor literal — não é
-     retroativamente migrada nesta etapa por estar fora do escopo aprovado. */
-  --tracking-meta: 0.15em;
+  /* ---- Escala v3 (docs/design.md §4.1) ---- */
+  /* Wordmark gigante da Hero, único consumidor. "CALZONI" em Newsreader mede
+     ~4.4em de largura; 20vw deixa ~6% de margem de cada lado (medido em 375,
+     1440 e 1920). Um piso maior que o termo vw estouraria a largura no
+     mobile, por isso o piso é baixo. */
+  --text-mast: clamp(3rem, 20vw, 22rem);
+  --text-mast--line-height: 0.8;
+  --text-mast--letter-spacing: -0.02em;
+  --text-display: clamp(2.25rem, 3.4vw, 3.25rem);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: clamp(1.25rem, 1.6vw, 1.5rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.01em;
+  --text-small: 1rem;
+  --text-small--line-height: 1.3;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.25;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1;
+  --text-label--letter-spacing: 0.05em;
 }

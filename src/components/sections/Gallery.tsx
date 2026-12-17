@@ -2,440 +2,313 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
+  type ReactNode,
 } from 'react'
-import { Play, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
+import { usePrefersReducedMotion } from '@/lib/motion'
+import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
+import { ChapterMark } from '@/components/motion/ChapterMark'
+import { LineReveal } from '@/components/motion/LineReveal'
 import {
   Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
   DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
 } from '@/components/ui/dialog'
-import { galleryPhotos, reel } from '@/data/gallery'
+import { galleryPhotos } from '@/data/gallery'
 import { useI18n } from '@/content/i18n'
+import { scrollToY } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
-import { FOCUS_RING, SECTION_SHELL } from '@/lib/styles'
+import { FOCUS_RING, LABEL } from '@/lib/styles'
 
-// Entrada da foto (palco e lightbox) — mesmos tokens de duração/easing de
-// "Motion" (docs/design.md) já usados em Trabalhos.
-const IMAGE_REVEAL =
-  'animate-[gallery-image-reveal_var(--motion-duration)_var(--motion-ease)] motion-reduce:animate-none'
+// Galeria v3 (docs/design.md §8 Galeria) — faixa horizontal presa à tela:
+// ao rolar para baixo, a seção fica fixa e a faixa de retratos desliza para
+// a esquerda, na mesma velocidade do scroll. A seção ganha exatamente a
+// altura extra que a faixa precisa percorrer (`distance`), medida ao vivo.
+// Dentro de cada card, a foto anda um pouco em sentido contrário (parallax).
+//
+// Sob reduced motion não há trava nem deslocamento ligado ao scroll: a faixa
+// vira uma rolagem horizontal nativa com encaixe por card.
+//
+// Cada card abre o lightbox com a foto inteira — só a miniatura é recortada.
 
-// Largura real da scrollbar do navegador/SO atual — nunca assumida como um
-// valor fixo (varia entre navegador, SO e configuração de acessibilidade; é 0
-// em scrollbars overlay que não ocupam espaço de layout). Sonda dedicada,
-// desacoplada da coluna de miniaturas, para não depender de nenhum estado de
-// scroll da própria Galeria.
-function measureScrollbarWidth() {
-  const probe = document.createElement('div')
-  probe.style.cssText =
-    'position:absolute;top:-9999px;left:-9999px;width:100px;height:100px;overflow:scroll;'
-  document.body.appendChild(probe)
-  const width = probe.offsetWidth - probe.clientWidth
-  document.body.removeChild(probe)
-  return width
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export function Gallery() {
+  const { dictionary, language } = useI18n()
+  const reducedMotion = usePrefersReducedMotion()
+  // Trilho da trava: o bloco cuja altura extra é o percurso da faixa. A
+  // marca de capítulo fica acima dele, fora da conta.
+  const railRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
+  const [distance, setDistance] = useState(0)
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  // Card que abriu o lightbox. O Radix só devolve o foco sozinho quando há um
+  // DialogTrigger; aqui são oito botões, então guardamos qual foi.
+  const openerRef = useRef<HTMLButtonElement>(null)
+  const total = galleryPhotos.length
+  const pinned = !reducedMotion
+
+  // Quanto a faixa precisa andar: largura total menos a da tela. O
+  // ResizeObserver dispara uma vez ao observar e de novo a cada mudança de
+  // tamanho (rotação, redimensionamento, troca de idioma nos rótulos).
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track || !pinned) return
+    const measure = () =>
+      setDistance(Math.max(0, track.scrollWidth - window.innerWidth))
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [pinned])
+
+  const { scrollYProgress } = useScroll({
+    target: railRef,
+    offset: ['start start', 'end end'],
+  })
+  const x = useTransform(scrollYProgress, (p) => -p * distance)
+  const photoX = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
+
+  // Teclado: um card que recebe foco fora da tela traz a faixa até ele,
+  // rolando a página até o ponto correspondente do percurso.
+  function bringIntoView(item: HTMLElement | null) {
+    const rail = railRef.current
+    if (!pinned || !item || !rail || distance === 0) return
+    const rect = item.getBoundingClientRect()
+    if (rect.left >= 0 && rect.right <= window.innerWidth) return
+    const along = Math.min(Math.max(item.offsetLeft - 20, 0), distance)
+    scrollToY(rail.getBoundingClientRect().top + window.scrollY + along)
+  }
+
+  function step(delta: 1 | -1) {
+    setActiveIndex((current) =>
+      current === null ? current : (current + delta + total) % total,
+    )
+  }
+
+  function handleLightboxKeys(event: KeyboardEvent) {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      step(-1)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      step(1)
+    }
+  }
+
+  const active = activeIndex === null ? null : galleryPhotos[activeIndex]
+
+  return (
+    <section id="gallery" className="relative bg-paper text-ink">
+      <ChapterMark id="gallery" className="pb-0 lg:pb-0" />
+      <div
+        ref={railRef}
+        style={pinned ? { height: `calc(100svh + ${distance}px)` } : undefined}
+      >
+        <div
+          className={cn(
+            'flex flex-col justify-center gap-10 overflow-hidden lg:gap-14',
+            pinned ? 'sticky top-0 h-[100svh]' : 'py-24',
+          )}
+        >
+          <div className="flex flex-col items-center gap-5 px-5">
+            <h2 className="font-display text-display font-light">
+              <LineReveal>{dictionary.nav.links.gallery}</LineReveal>
+            </h2>
+            {pinned && <Progress progress={scrollYProgress} />}
+          </div>
+
+          <motion.ul
+            ref={trackRef}
+            aria-label={dictionary.nav.links.gallery}
+            style={pinned ? { x } : undefined}
+            className={cn(
+              'relative flex gap-5 px-5',
+              pinned ? 'w-max' : 'snap-x snap-mandatory overflow-x-auto',
+            )}
+          >
+            {galleryPhotos.map((photo, index) => (
+              <li
+                key={photo.id}
+                className="w-[min(78vw,calc(58svh*0.75))] shrink-0 snap-start"
+              >
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    openerRef.current = event.currentTarget
+                    setActiveIndex(index)
+                  }}
+                  onFocus={(event) =>
+                    bringIntoView(event.currentTarget.parentElement)
+                  }
+                  aria-label={`${dictionary.gallery.expandLabel}: ${photo.alt[language]}`}
+                  className={cn(
+                    'group block w-full cursor-pointer text-left',
+                    FOCUS_RING,
+                  )}
+                >
+                  <span className="block aspect-[3/4] overflow-hidden bg-stone">
+                    <motion.img
+                      src={photo.src}
+                      srcSet={photo.srcSet}
+                      // Card: ~78vw no celular, ~43svh no desktop (58svh × 3/4)
+                      // — mais a folga do parallax (escala 1,12).
+                      sizes="(max-width: 767px) 88vw, 50svh"
+                      alt=""
+                      width={photo.width}
+                      height={photo.height}
+                      // Eager: a faixa anda por transform e o lazy-loading do
+                      // navegador não antecipa cards deslocados — chegariam em
+                      // branco. Com as versões reduzidas (srcSet), as oito
+                      // somam poucas centenas de KB.
+                      loading="eager"
+                      decoding="async"
+                      style={{
+                        objectPosition: photo.thumbnailPosition,
+                        ...(pinned ? { x: photoX } : {}),
+                      }}
+                      className={cn(
+                        'size-full object-cover transition-[scale] duration-700 ease-[var(--ease-out)] motion-reduce:transition-none',
+                        pinned && 'scale-[1.12] group-hover:scale-[1.18]',
+                      )}
+                    />
+                  </span>
+                  <span className={cn(LABEL, 'mt-4 block')}>
+                    {photo.alt[language]}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+      </div>
+
+      {/* Lightbox: foto inteira (`object-contain`) sobre ink, setas e
+          ←/→ sincronizados, Esc fecha, foco preso pelo Radix e devolvido ao card. */}
+      <Dialog
+        open={active !== null}
+        onOpenChange={(open) => !open && setActiveIndex(null)}
+      >
+        <DialogContent
+          showCloseButton={false}
+          onKeyDown={handleLightboxKeys}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            openerRef.current?.focus({ preventScroll: true })
+          }}
+          // `minmax(0,1fr)`: o DialogContent é um grid, e uma linha `auto`
+          // cresceria com a foto, empurrando as setas para fora da tela.
+          className="h-[100svh] grid-rows-[minmax(0,1fr)] w-screen max-w-none gap-0 rounded-none border-none bg-ink p-5 text-paper shadow-none sm:max-w-none"
+        >
+          {active && activeIndex !== null && (
+            <div className="flex h-full min-h-0 flex-col">
+              <div className="flex items-center justify-between">
+                <DialogTitle className={LABEL}>
+                  {active.alt[language]}
+                </DialogTitle>
+                <DialogClose
+                  aria-label={dictionary.gallery.closeLightbox}
+                  className={cn(
+                    'inline-flex size-[2.375rem] items-center justify-center rounded-lg bg-paper text-ink',
+                    FOCUS_RING,
+                  )}
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </DialogClose>
+              </div>
+
+              <div className="flex min-h-0 flex-1 items-center justify-center py-5">
+                <img
+                  key={active.id}
+                  src={active.src}
+                  srcSet={active.srcSet}
+                  // Foto inteira em altura de tela: largura ≈ 2/3 da altura.
+                  sizes="67svh"
+                  alt={active.alt[language]}
+                  width={active.width}
+                  height={active.height}
+                  className="max-h-full w-auto max-w-full object-contain"
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <DialogDescription
+                  className={cn(LABEL, 'tabular-nums text-muted-paper')}
+                >
+                  {pad(activeIndex + 1)} / {pad(total)}
+                </DialogDescription>
+                <div className="flex gap-2">
+                  <LightboxButton
+                    label={dictionary.gallery.previous}
+                    onClick={() => step(-1)}
+                  >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                  </LightboxButton>
+                  <LightboxButton
+                    label={dictionary.gallery.next}
+                    onClick={() => step(1)}
+                  >
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </LightboxButton>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  )
 }
 
-// Controle próprio, não o `Button` shadcn: sem fundo, borda ou canto
-// arredondado com aparência de componente — só o ícone e o `FOCUS_RING`,
-// discreto o bastante para não competir com a fotografia (Etapa 7). `size-11`
-// (44px) é a área de toque mínima recomendada, mesmo o ícone visível sendo
-// menor. Usado no palco e no lightbox — mesmo controle, duas instâncias.
-function GalleryArrowButton({
-  direction,
-  onClick,
+// Fio de progresso do percurso da faixa: 1px que preenche da esquerda para a
+// direita conforme a faixa anda. Decorativo.
+function Progress({ progress }: { progress: MotionValue<number> }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative block h-px w-24 bg-line sm:w-40"
+    >
+      <motion.span
+        style={{ scaleX: progress }}
+        className="absolute inset-0 origin-left bg-ink"
+      />
+    </span>
+  )
+}
+
+// Botão quadrado do lightbox (raio 8px, padrão de controles v3).
+function LightboxButton({
   label,
+  onClick,
+  children,
 }: {
-  direction: 'prev' | 'next'
-  onClick: () => void
   label: string
+  onClick: () => void
+  children: ReactNode
 }) {
-  const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
       className={cn(
-        'flex size-11 cursor-pointer items-center justify-center text-muted-foreground transition-colors duration-[var(--motion-duration-fast)] hover:text-foreground',
+        'inline-flex size-[2.375rem] cursor-pointer items-center justify-center rounded-lg bg-paper/15 text-paper transition-colors duration-200 hover:bg-paper/25',
         FOCUS_RING,
       )}
     >
-      <Icon className="size-5" aria-hidden="true" />
+      {children}
     </button>
-  )
-}
-
-export function Gallery() {
-  const { dictionary, language } = useI18n()
-  const [reelPlaying, setReelPlaying] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [lightboxOpen, setLightboxOpen] = useState(false)
-  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null)
-  const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([])
-
-  const total = galleryPhotos.length
-  const activePhoto = galleryPhotos[activeIndex]
-
-  // Inicializador preguiçoso: mede uma única vez, de forma síncrona, antes do
-  // primeiro paint — sem o ciclo extra de render de um efeito e sem o
-  // encadeamento de `setState` dentro de um efeito (evitado de propósito).
-  const [scrollbarWidth] = useState(measureScrollbarWidth)
-
-  // Sinal semântico — só vira `true` dentro de um handler de interação real
-  // (seta, teclado ou clique em miniatura), nunca dentro do próprio efeito.
-  // Um guard baseado em contar execuções do efeito (ex.: um `isInitialMount`
-  // zerado na primeira chamada) não é robusto em desenvolvimento: o
-  // StrictMode roda o `useEffect` duas vezes seguidas na montagem (efeito →
-  // cleanup → efeito de novo) para o mesmo componente, sem recriar o
-  // `useRef` — a segunda chamada já veria o guard "consumido" pela primeira
-  // e disparia o scroll mesmo sem interação nenhuma. Esse duplo ciclo não
-  // existe no build de produção, por isso o bug só aparecia no `npm run dev`.
-  const hasUserInteracted = useRef(false)
-
-  // Garante que a miniatura ativa nunca fique permanentemente fora da área
-  // visível da coluna/faixa. Só roda depois de uma interação real (setas,
-  // teclado ou clique em miniatura) — nunca na montagem/remontagem: abaixo do
-  // breakpoint `lg` a faixa de miniaturas não tem contenção vertical própria
-  // (só `overflow-x-auto`), então um `scrollIntoView` disparado sem
-  // interação rolaria a página inteira até a Galeria em vez do topo da Hero.
-  useEffect(() => {
-    if (!hasUserInteracted.current) return
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-    thumbnailRefs.current[activeIndex]?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    })
-  }, [activeIndex])
-
-  function showPrev() {
-    hasUserInteracted.current = true
-    setActiveIndex((current) => (current - 1 + total) % total)
-  }
-
-  function showNext() {
-    hasUserInteracted.current = true
-    setActiveIndex((current) => (current + 1) % total)
-  }
-
-  function handleArrowKeyDown(event: KeyboardEvent) {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      showPrev()
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      showNext()
-    }
-  }
-
-  function openLightbox(event: MouseEvent<HTMLButtonElement>) {
-    lightboxTriggerRef.current = event.currentTarget
-    setLightboxOpen(true)
-  }
-
-  function handleLightboxOpenChange(open: boolean) {
-    setLightboxOpen(open)
-    if (!open) {
-      // Mesmo cuidado de timing do lightbox anterior: adiado para vencer a
-      // limpeza de foco do próprio Radix (FocusScope) durante o desmonte.
-      const trigger = lightboxTriggerRef.current
-      window.setTimeout(() => trigger?.focus(), 0)
-    }
-  }
-
-  return (
-    <section
-      id="gallery"
-      // `pb-*` local reduz só o rodapé da seção (o `py-*` do SECTION_SHELL
-      // segue governando o topo): entre o fim do Reel e a declaração do
-      // Contato havia 256px de vazio a 1440px — 128px do `lg:py-32` daqui
-      // somados a 128px do `lg:py-32` de lá. Como as duas seções compartilham
-      // o mesmo fundo escuro, esse vazio era a única coisa entre elas e as
-      // fazia parecer dois blocos desconectados (Etapa 9).
-      className={cn('section-dark bg-background', SECTION_SHELL, 'pb-10 sm:pb-16 lg:pb-20')}
-    >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8">
-        <h2 className="font-display text-h2 font-medium">{dictionary.nav.links.gallery}</h2>
-
-        <div
-          role="group"
-          aria-label={dictionary.nav.links.gallery}
-          onKeyDown={handleArrowKeyDown}
-          className="flex flex-col gap-4 lg:flex-row lg:items-start"
-        >
-          <div className="flex flex-1 flex-col gap-3">
-            <button
-              type="button"
-              onClick={openLightbox}
-              aria-label={dictionary.gallery.expandLabel}
-              // `aspect-ratio` inline, calculado da proporção real da foto
-              // ativa (dado já existente em `galleryPhotos`, nunca inventado):
-              // reserva a altura correta do palco *antes* da imagem carregar,
-              // eliminando o CLS medido na auditoria da Etapa 7. Verificado
-              // empiricamente (não só na teoria) que isso só funciona com a
-              // imagem posicionada em `absolute` dentro de um wrapper `block`
-              // — dentro do `flex items-center justify-center` anterior, o
-              // navegador não tinha uma dimensão definida de onde derivar o
-              // `aspect-ratio` e a caixa colapsava para 0×0 até o load. Com
-              // `width` definida (100%) + `aspect-ratio` + `max-height`, o
-              // navegador resolve corretamente os dois casos: quando a altura
-              // implícita excede 80vh (desktop, recorte por altura) e quando
-              // não excede (mobile, a proporção real da foto governa) — sem
-              // nenhuma largura fixa e sem recortar a foto.
-              style={{ aspectRatio: `${activePhoto.width} / ${activePhoto.height}` }}
-              className={cn(
-                // Cantos, contorno, sombra e o fundo de preenchimento do
-                // palco foram removidos: a foto agora assenta diretamente
-                // sobre o fundo escuro da seção, como uma projeção — não como
-                // um cartão (docs/design.md, "Galeria", Refatoração
-                // Editorial). A contenção de conteúdo transbordante segue
-                // presente por ser funcional (não decorativa): mantém o
-                // efeito de zoom leve no hover contido dentro da própria
-                // caixa, sem alterar esse comportamento.
-                'group relative block max-h-[80vh] w-full cursor-zoom-in overflow-hidden',
-                FOCUS_RING,
-              )}
-            >
-              <img
-                key={activePhoto.id}
-                src={activePhoto.src}
-                alt={activePhoto.alt[language]}
-                width={activePhoto.width}
-                height={activePhoto.height}
-                loading="lazy"
-                className={cn(
-                  'absolute inset-0 size-full object-contain transition-transform duration-[var(--motion-duration-fast)] group-hover:scale-[1.02] motion-reduce:transition-none',
-                  IMAGE_REVEAL,
-                )}
-              />
-            </button>
-
-            <div className="flex items-center gap-1">
-              <GalleryArrowButton
-                direction="prev"
-                onClick={showPrev}
-                label={dictionary.gallery.previous}
-              />
-              <GalleryArrowButton
-                direction="next"
-                onClick={showNext}
-                label={dictionary.gallery.next}
-              />
-            </div>
-
-            {activePhoto.caption && (
-              <p className="text-sm text-muted-foreground">{activePhoto.caption[language]}</p>
-            )}
-          </div>
-
-          {/* A coluna fica `scrollbarWidth`px mais larga que as miniaturas
-              (lg:size-24 = 6rem) só em telas ≥lg — o suficiente para a
-              scrollbar vertical (quando existir) ocupar espaço próprio sem
-              cobrir a borda direita das miniaturas, que continuam com o
-              mesmo tamanho visual. Antes de medida (scrollbarWidth=0 no
-              primeiro render), o `calc` resolve para exatamente `lg:w-24`,
-              idêntico ao comportamento anterior. */}
-          <div
-            className="flex flex-col gap-2 lg:w-[calc(6rem+var(--gallery-scrollbar-w,0px))] lg:flex-none"
-            style={{ '--gallery-scrollbar-w': `${scrollbarWidth}px` } as CSSProperties}
-          >
-            <span
-              aria-hidden="true"
-              className="text-center text-xs tracking-meta tabular-nums text-muted-foreground uppercase lg:text-left"
-            >
-              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-
-            {/* `lg:overflow-x-hidden` (não `visible`): a especificação CSS
-                Overflow força overflow-x a virar "auto" sempre que ele é
-                "visible" e overflow-y não é — combinação que nunca se
-                sustenta como escrita. Isso criava uma scrollbar horizontal
-                indevida (o conteúdo só tinha ~15px de overflow real, do
-                tamanho da própria scrollbar vertical). `hidden` é uma
-                combinação válida com `overflow-y-auto` e não reintroduz o
-                scroll horizontal em telas grandes, onde a coluna já é
-                vertical. */}
-            <ul className="flex gap-4 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 lg:max-h-[80vh]">
-              {galleryPhotos.map((photo, index) => {
-                const isActive = index === activeIndex
-                return (
-                  <li key={photo.id} className="shrink-0">
-                    <button
-                      ref={(node) => {
-                        thumbnailRefs.current[index] = node
-                      }}
-                      type="button"
-                      onClick={() => {
-                        hasUserInteracted.current = true
-                        setActiveIndex(index)
-                      }}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={cn(
-                        'relative block aspect-square size-18 cursor-pointer overflow-hidden rounded-md transition-[opacity,border-color,transform] duration-[var(--motion-duration-fast)] motion-reduce:transition-none lg:size-24',
-                        isActive
-                          ? 'border-2 border-accent opacity-100 -translate-y-1'
-                          : 'translate-y-0 border border-border opacity-60 hover:opacity-90',
-                        FOCUS_RING,
-                      )}
-                    >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt[language]}
-                        loading="lazy"
-                        style={{ objectPosition: photo.thumbnailPosition }}
-                        className="absolute inset-0 size-full object-cover"
-                      />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        </div>
-
-        {/* Reel como último movimento da Galeria (não seção própria):
-            separado das fotografias por um único fio estrutural — mesmo
-            vocabulário do ledger de Sobre/Trabalhos, não um dispositivo novo
-            — e anunciado só pelo rótulo "REEL" na voz do metadado, sem H3
-            nem frase editorial (docs/design.md, "Reel", Etapa 7). */}
-        <div className="flex flex-col gap-4 border-t border-border pt-10 lg:pt-16">
-          <span className="text-xs tracking-meta text-muted-foreground uppercase">
-            {dictionary.gallery.reelLabel}
-          </span>
-
-          {/* Sem `max-w-*` (Etapa 9, correção): qualquer teto fixo (testados
-              `2xl`, `3xl`, `4xl`) deixa uma sobra lateral vazia à direita do
-              vídeo que lê como "espaço reservado para mais conteúdo" — o
-              problema não era o valor do teto, era ter um teto. `w-full`
-              sozinho já é contido pela espinha da seção (`max-w-[1440px]` +
-              padding do `SECTION_SHELL`), então o Reel ocupa 100% da largura
-              útil sem nunca virar full-bleed da viewport. Alinhado à
-              esquerda por padrão (sem `mx-auto`). Cromo removido (cantos,
-              borda, fundo de preenchimento) — pendência registrada na
-              Etapa 3, resolvida junto do reposicionamento na Etapa 7. */}
-          <div className="relative aspect-video w-full overflow-hidden">
-            {reelPlaying && reel.status === 'defined' ? (
-              <iframe
-                src={reel.embedUrl}
-                title={dictionary.gallery.reelTitle}
-                className="absolute inset-0 size-full"
-                allow="fullscreen"
-              />
-            ) : reel.status === 'defined' ? (
-              <button
-                type="button"
-                onClick={() => setReelPlaying(true)}
-                aria-label={dictionary.gallery.reelPlayLabel}
-                className={cn(
-                  'absolute inset-0 flex cursor-pointer items-center justify-center',
-                  FOCUS_RING,
-                )}
-              >
-                <img
-                  src={reel.posterSrc}
-                  alt={reel.posterAlt[language]}
-                  width={1600}
-                  height={900}
-                  loading="lazy"
-                  className="absolute inset-0 size-full object-cover"
-                />
-                <span
-                  aria-hidden="true"
-                  className="relative flex size-12 items-center justify-center rounded-full bg-background/90 text-foreground sm:size-16"
-                >
-                  <Play className="ml-1 size-6" />
-                </span>
-              </button>
-            ) : (
-              // Sem embed real ainda: nenhum elemento interativo e nenhum
-              // <iframe> é montado (evita disparar uma requisição de rede real
-              // para uma URL fictícia) — mesmo princípio do Item 11 para
-              // canais de contato pendentes.
-              <div className="absolute inset-0 flex items-center justify-center">
-                <img
-                  src={reel.posterSrc}
-                  alt={reel.posterAlt[language]}
-                  width={1600}
-                  height={900}
-                  loading="lazy"
-                  className="absolute inset-0 size-full object-cover"
-                />
-                <span className="relative flex flex-col items-center gap-2 text-foreground">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-12 items-center justify-center rounded-full bg-background/90 opacity-60 sm:size-16"
-                  >
-                    <Play className="ml-1 size-6" />
-                  </span>
-                  <span className="rounded bg-background/90 px-2 py-1 text-sm font-medium">
-                    {dictionary.gallery.reelPending}
-                  </span>
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <Dialog open={lightboxOpen} onOpenChange={handleLightboxOpenChange}>
-        <DialogContent
-          showCloseButton={false}
-          onKeyDown={handleArrowKeyDown}
-          className="section-dark w-[92vw] max-w-4xl border-none bg-background p-4 text-foreground sm:max-w-4xl"
-        >
-          <div className="flex max-h-[80vh] w-full items-center justify-center overflow-hidden">
-            <img
-              key={activePhoto.id}
-              src={activePhoto.src}
-              alt={activePhoto.alt[language]}
-              width={activePhoto.width}
-              height={activePhoto.height}
-              className={cn('max-h-[80vh] w-auto max-w-full object-contain', IMAGE_REVEAL)}
-            />
-          </div>
-
-          <div className="flex flex-col items-center gap-1 text-center">
-            <DialogTitle className="text-lg font-medium">
-              {activePhoto.alt[language]}
-            </DialogTitle>
-            <DialogDescription>
-              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </DialogDescription>
-          </div>
-
-          <div className="flex items-center justify-center gap-2">
-            <GalleryArrowButton
-              direction="prev"
-              onClick={showPrev}
-              label={dictionary.gallery.previous}
-            />
-            <GalleryArrowButton
-              direction="next"
-              onClick={showNext}
-              label={dictionary.gallery.next}
-            />
-          </div>
-
-          <DialogClose asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="absolute top-3 right-3"
-              aria-label={dictionary.gallery.closeLightbox}
-            >
-              <X />
-            </Button>
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
-    </section>
   )
 }

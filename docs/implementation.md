@@ -8,7 +8,7 @@ Para **o que** construir, ver [`product.md`](./product.md); para **como**, [`arc
 
 # 1. Estado atual
 
-**Todas as seções estão implementadas, validadas e publicadas.** Não há item de construção em aberto — as pendências restantes (seção 6) dependem de conteúdo que o ator ainda não forneceu, não de código.
+**Fase v3 em andamento (desde 2026-12-16)** — repaginação "agência" com referência vonder.ai. A tabela abaixo descreve o site v2 publicado; o roadmap da v3 está em 2.8.
 
 | Seção | Estado | Paleta |
 |---|---|---|
@@ -103,11 +103,37 @@ Embutida como componente JSX local em `About.tsx` (não `<img>`), porque precisa
 
 ---
 
+## 2.8 Fase v3 — Repaginação "agência" (vonder.ai)
+
+| Etapa | Escopo | Situação |
+|---|---|---|
+| 0 | Extração da referência (capturas, estilos computados, mecânica da Hero) → `docs/design-references/vonder/` | ✅ |
+| 1 | Documentação v3 (`design.md` reescrito; `architecture.md`, `product.md` atualizados) | ✅ |
+| 2 | Vídeo da Hero: Veo (Lead) → recorte quadro a quadro → ampliação Real-ESRGAN 4× → stacked-alpha 1080×3840 (26 MB, CRF 16 — qualidade priorizada; peso fica para a etapa 10) + primeiro/último quadro em 1440×2560 | ✅ |
+| 3 | Infra: `lenis`, `motion`, `stacked-alpha-video`, itálico da Newsreader, novos tokens; `cn()` passa a reconhecer a escala tipográfica própria (bug: `text-label` era descartado ao lado de `text-ink`) | ✅ |
+| 4 | Hero réplica + Navbar com botão MENU e overlay — validados em Chrome real (375/768/1440/1920, reprodução do vídeo, teclado no menu). Véu inferior aplicado: a camisa branca do ator anulava o contraste do texto `paper` | ✅ |
+| 5 | Sobre (palavras reveladas + reel teaser + dossiê pautado) | ✅ |
+| 6 | Trabalhos (linhas "Product Details", sem accordion) | ✅ |
+| 7 | Galeria (faixa + lightbox) e Contato (foto sangrada) — split adiado até haver citação real | ✅ |
+| 8 | Footer; Navbar com tom automático por seção (`data-tone`); limpeza de tokens/keyframes da v2 | ✅ |
+| 8b | Revisão minimalista + motion (V3-08): Lenis afinado, `LineReveal`/`DrawnRule` (`src/components/motion/`), reel que se abre, galeria presa, Contato dividido, Footer de uma linha | ✅ |
+| 8c | Capítulos (V3-09): `ChapterMark`, `src/lib/chapters.ts`, indicador na Navbar, numerais no menu, reel na grade do dossiê, `MotionConfig reducedMotion="user"` | ✅ |
+| 8d | Reel como showcase (V3-10): `Showcase.tsx`, capítulos derivados do dado do reel | ✅ |
+| 8e | Entrada do nome na Hero (V3-11) | ✅ |
+| 9 | QA: lint, typecheck e build ✅; Chrome real em 375/768/1440/1920 sem overflow horizontal, reprodução completa do vídeo, menu por teclado, reduced motion na Hero ✅. Pendente: avaliação visual do Lead | ⏳ |
+| 10 | Performance: HTML pré-renderizado + hidratação, vídeo em 2 resoluções (13,4 MB / 2,6 MB) com download só quando toca, miniaturas da galeria por `srcSet`, preload da fonte do título, og-image em JPEG, arquivos não usados fora do pacote. Celular 69→73 (simulado) / 84 com throttling aplicado, LCP 2,5 s; desktop 99; peso 30 MB → 3,3 MB (celular) / 13,9 MB (desktop). Ver `architecture.md` §8 | ✅ |
+
 # 3. Defeitos corrigidos — registro técnico
 
 Cada entrada existe para que a causa não se repita.
 
 ## 3.1 Layout e responsividade
+
+**Lightbox v3: foto além da tela em ≥768px.** O `DialogContent` é um grid; com linha `auto`, a altura da foto esticava o conteúdo e as setas e a contagem saíam da tela (1440×900: botões em y=1003). Corrigido com `grid-rows-[minmax(0,1fr)]`.
+
+**Títulos com o topo cortado.** A máscara do `LineReveal` tinha a altura da entrelinha (0,9–0,95), menor que a das maiúsculas em itálico de "Reel" e "Contato". Corrigido com folga em `padding-top` compensada por margem negativa.
+
+**Foco perdido ao fechar lightbox e reel.** O foco caía no `<body>`: o Radix só o devolve a um `DialogTrigger`, e esses diálogos abrem por estado. Corrigido com `onCloseAutoFocus` devolvendo ao botão de origem.
 
 **CLS da Galeria.** As imagens do palco e do lightbox não tinham `width`/`height`, colapsando o container para ~2px sob rede lenta. Corrigido armazenando as **dimensões intrínsecas reais de cada fotografia** em `gallery.ts` — não uma proporção única inventada, já que os arquivos têm razões diferentes. Validado sob emulação "Slow 3G": altura estável desde o primeiro frame.
 

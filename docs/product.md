@@ -58,6 +58,8 @@ Consequência assumida: Sobre passa a ser a seção mais longa e densa da págin
 
 ## 7. Critérios de sucesso
 
+> **Fase v3 (2026-12-16)**: o critério dominante passa a ser **percepção de landing produzida por agência**, com a Hero replicando a da referência vonder.ai (`design.md`). O critério de Lighthouse Performance fica suspenso até a etapa de otimização; os demais continuam valendo.
+
 | Critério | Situação |
 |---|---|
 | Qualidade visual percebida como premium/editorial | ✅ Atingido (validação visual do Lead) |
@@ -92,10 +94,11 @@ SPA 100% client-side, sem SSR, backend ou CMS, publicada na Vercel. Todo conteú
 
 ## 11. Compromissos de marca
 
-- Nome **Lucas Calzoni** como wordmark em texto puro (`font-display`) na Navbar, Hero e Footer — sem logotipo nem monograma nesses lugares. A ideia de um monograma "LC" foi avaliada e descartada — a composição aprovada provou não precisar dele.
+- **v3**: o nome aparece como wordmark tipográfico gigante ("CALZONI") na Hero e em texto puro no Footer; a Navbar deixa de ter wordmark (`design.md` §8). Sem logotipo nem monograma.
 - **Exceção nomeada**: a assinatura manuscrita do ator fecha o dossiê de Sobre (ver `design.md`, "Assinatura"). Não é um logotipo — é tratada como um endosso de ocorrência única, não como marca reutilizável. Não estender a nenhum outro lugar do site sem decisão de Lead.
 - Handles reais e vinculantes: Instagram `@olucascalzoni`; e-mail e WhatsApp da representação em `src/data/contact.ts`.
-- **Fotografias em `public/assets/images/` são ativos reais e protegidos**: nunca editar, recortar, converter ou reprocessar o arquivo. Todo tratamento visual é CSS sobre a imagem intacta. Mover ou renomear a pasta é decisão de Lead, e foi feito uma vez — a pasta se chamava `placeholders/`, nome herdado da fase de prototipagem que contradizia o conteúdo real.
+- **Fotografias em `public/assets/images/` são ativos reais e protegidos**: nunca editar, recortar, converter ou reprocessar o arquivo. Derivados (recortes, vídeo com alfa, miniaturas) são **arquivos novos** em `public/media/`, gerados por pipeline documentado (`architecture.md` §9).
+- **Imagem sintética**: o vídeo da Hero foi gerado por IA a partir de foto real do ator e curado pelo Lead. Nenhum outro uso de imagem sintética sem decisão nova. Mover ou renomear a pasta é decisão de Lead, e foi feito uma vez — a pasta se chamava `placeholders/`, nome herdado da fase de prototipagem que contradizia o conteúdo real.
 
 ## 12. Acessibilidade e inclusão
 

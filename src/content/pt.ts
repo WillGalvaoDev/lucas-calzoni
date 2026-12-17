@@ -2,16 +2,13 @@ import type { Dictionary } from './i18n'
 
 export const pt: Dictionary = {
   hero: {
-    tagline: 'Ator de Cinema, TV e Teatro',
-    ctaLabel: 'Ver Trabalhos',
+    title: 'Lucas Calzoni — ator de cinema, TV e teatro',
+    firstName: 'Lucas',
   },
   about: {
     statement: {
       accent: 'A atuação',
       rest: ' sempre encontrou um jeito de fazer parte da minha vida.',
-    },
-    plate: {
-      alt: 'Retrato de estúdio de Lucas Calzoni, em preto e branco, olhando para a câmera.',
     },
     bio: [
       'Ainda criança, descobri nos palcos da escola um lugar onde eu podia contar histórias e experimentar diferentes formas de enxergar o mundo.',
@@ -65,10 +62,9 @@ export const pt: Dictionary = {
     },
   },
   gallery: {
-    reelLabel: 'Reel',
+    reelHeading: 'Reel',
     reelPlayLabel: 'Assistir ao reel',
     reelTitle: 'Vídeo de apresentação do ator',
-    reelPending: '[a definir]',
     expandLabel: 'Ampliar foto',
     previous: 'Foto anterior',
     next: 'Próxima foto',
@@ -84,14 +80,18 @@ export const pt: Dictionary = {
       about: 'Sobre',
       work: 'Trabalhos',
       gallery: 'Galeria',
+      reel: 'Reel',
       contact: 'Contato',
     },
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
+    menuLabel: 'Menu',
+    closeLabel: 'Fechar',
     menuTitle: 'Menu de navegação',
     menuDescription: 'Links de navegação e alternância de idioma.',
   },
   footer: {
+    projects: 'Para projetos e contratações',
     backToTop: 'Voltar ao topo',
     developedByPrefix: 'Desenvolvido por',
     channelPending: '[a definir]',

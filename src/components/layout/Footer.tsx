@@ -1,71 +1,61 @@
-import type { MouseEvent } from 'react'
+import { useSyncExternalStore, type MouseEvent } from 'react'
 
 import { useI18n } from '@/content/i18n'
 import { cn } from '@/lib/utils'
 import { scrollToTop } from '@/lib/scroll'
-import { FOCUS_RING } from '@/lib/styles'
+import { FOCUS_RING, LABEL } from '@/lib/styles'
 
 const DEVELOPER_LINKEDIN_URL = 'https://www.linkedin.com/in/williamsrmgalvao/'
 
-// Mesmo filete do Contato e de Trabalhos: o acento nunca é cor de texto
-// (mede 3.94:1 sobre `.section-dark`, abaixo do mínimo de 4.5:1 para texto),
-// só um traço sob o link, que precisa apenas do mínimo de 3:1 de componente
-// de UI. `py-1` amplia a área de toque do link para acima de 24px, mantendo
-// o texto no mesmo tamanho.
-const FOOTER_LINK =
-  'border-b border-transparent py-1 transition-colors duration-[var(--motion-duration-fast)] hover:border-accent'
+// Footer v3 (docs/design.md §8 Footer) — uma linha só, continuação do ink do
+// Contato: assinatura do site, crédito e voltar ao topo. Os canais e a
+// navegação já vivem no Contato e no menu; repeti-los aqui seria ruído.
+// O HTML pré-renderizado leva o ano do build; na hidratação o React usa o
+// mesmo valor (sem divergência de marcação) e logo em seguida troca pelo ano
+// do relógio do visitante — o rodapé nunca fica preso no ano do deploy.
+const BUILD_YEAR = new Date().getFullYear()
+const noSubscription = () => () => {}
 
 export function Footer() {
   const { dictionary } = useI18n()
+  const year = useSyncExternalStore(
+    noSubscription,
+    () => new Date().getFullYear(),
+    () => BUILD_YEAR,
+  )
 
-  function handleBackToTop(event: MouseEvent<HTMLAnchorElement>) {
+  function toTop(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
     scrollToTop()
   }
 
   return (
-    <footer
-      // Mesma paleta do Contato — o arco da página fecha sem quebra de tom
-      // (docs/design.md, "Arco claro/escuro", "Footer"). O
-      // `border-t border-border` resolve para o `--border` de `.section-dark`
-      // (mais visível que o `--border` claro anterior): é o único fio
-      // estrutural entre Contato e Footer, decisão explícita da Etapa 8.
-      className="section-dark border-t border-border bg-background px-6 py-10 text-foreground sm:px-10 lg:px-16"
-    >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 sm:flex-row sm:items-baseline sm:justify-between">
-        {/* Wordmark: ecoa o nome da Navbar (mesma voz display), fechando o
-            loop — a página termina dizendo o mesmo nome com que começou.
-            `text-base` (não `text-lg` da Navbar): eco, não repetição — o
-            Footer não compete com o cabeçalho fixo. */}
-        <span className="font-display text-base font-medium">Lucas Calzoni</span>
-
-        {/* Crédito e "voltar ao topo" na voz do metadado — mesmo vocabulário
-            secundário/estrutural do resto do site, nunca uma terceira voz. */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-8">
-          <span className="text-xs tracking-meta text-muted-foreground uppercase">
-            © {new Date().getFullYear()} · {dictionary.footer.developedByPrefix}{' '}
-            <a
-              href={DEVELOPER_LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(FOOTER_LINK, FOCUS_RING)}
-            >
-              William Galvão
-            </a>
-          </span>
-
+    <footer data-tone="dark" className="bg-ink px-5 pb-6 text-paper">
+      <div
+        className={cn(
+          LABEL,
+          'flex flex-col gap-3 border-t border-paper/15 pt-6 text-muted-paper sm:flex-row sm:items-center sm:justify-between',
+        )}
+      >
+        <span>© {year} Lucas Calzoni</span>
+        <span>
+          {dictionary.footer.developedByPrefix}{' '}
           <a
-            href="#top"
-            onClick={handleBackToTop}
-            className={cn(
-              'text-xs tracking-meta text-muted-foreground uppercase',
-              FOOTER_LINK,
-              FOCUS_RING,
-            )}
+            href={DEVELOPER_LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn('underline decoration-1 underline-offset-2 hover:text-paper', FOCUS_RING)}
           >
-            {dictionary.footer.backToTop}
+            William Galvão
           </a>
-        </div>
+        </span>
+        <a
+          href="#hero"
+          onClick={toTop}
+          className={cn('text-paper transition-opacity duration-200 hover:opacity-70', FOCUS_RING)}
+        >
+          {dictionary.footer.backToTop}
+        </a>
       </div>
     </footer>
   )

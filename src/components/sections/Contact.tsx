@@ -1,68 +1,125 @@
+import { motion, useScroll, useTransform } from 'motion/react'
+import { usePrefersReducedMotion } from '@/lib/motion'
+
+import { ChapterMark } from '@/components/motion/ChapterMark'
+import { LineReveal } from '@/components/motion/LineReveal'
 import { contactChannels } from '@/data/contact'
 import { ContactChannelItem } from '@/components/layout/ContactChannelItem'
 import { useI18n } from '@/content/i18n'
+import { useReveal } from '@/lib/reveal'
 import { cn } from '@/lib/utils'
-import { SECTION_SHELL } from '@/lib/styles'
+import {
+  FOCUS_RING,
+  LABEL,
+  REVEAL_V3,
+  REVEAL_V3_HIDDEN,
+  REVEAL_V3_SHOWN,
+} from '@/lib/styles'
+
+// Contato v3 (docs/design.md §8 Contato) — tela dividida sobre ink: o
+// retrato ocupa metade da tela no desktop (topo no celular) num quadro
+// próximo da proporção da foto, de modo que o rosto nunca é cortado; o texto
+// fica na outra metade, ancorado na base. A foto entra por uma cortina de
+// baixo para cima e acompanha o scroll com um parallax leve.
+//
+// O e-mail é o chamado principal, em serifa grande; os demais canais ficam
+// em micro-rótulo. Footer e Contato não repetem o mesmo conteúdo.
 
 export function Contact() {
   const { dictionary } = useI18n()
+  const reducedMotion = usePrefersReducedMotion()
+  // O alvo observado é o quadro, não a cortina: com `clip-path: inset(100%)`
+  // a própria cortina tem área visível zero e o IntersectionObserver nunca
+  // a veria entrar na tela.
+  const { ref: photoRef, revealed: curtainRevealed } =
+    useReveal<HTMLDivElement>()
+  const { ref: contentRef, revealed: contentRevealed } =
+    useReveal<HTMLDivElement>()
+
+  const { scrollYProgress } = useScroll({
+    target: photoRef,
+    offset: ['start end', 'end start'],
+  })
+  const photoY = useTransform(scrollYProgress, [0, 1], ['-6%', '6%'])
+
+  const email = contactChannels.find((channel) => channel.id === 'email')
+  const others = contactChannels.filter((channel) => channel.id !== 'email')
 
   return (
-    <section
-      id="contact"
-      // `.section-dark` fecha o arco claro/escuro da página (docs/design-
-      // system.md, "Arco claro/escuro"). A seção abandona a centralização
-      // anterior e adere à espinha (docs/design.md, "Contato") — o
-      // bloco principal já não é mais o layout genérico de "área de
-      // contato" (título centralizado + lista de ícones).
-      // `pt-*`/`pb-*` locais (o `py-*` do SECTION_SHELL segue como base):
-      // a seção ocupava 536px a 1440×900 — 60% da viewport para três canais.
-      // O topo reduzido também fecha metade do vazio de 256px que separava o
-      // Reel da declaração (Etapa 9).
-      className={cn(
-        'section-dark bg-background',
-        SECTION_SHELL,
-        'pt-10 pb-10 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20',
-      )}
-    >
-      {/* Duas colunas a partir de `lg:` (2/3 para a declaração, 1/3 para os
-          canais): empilhados, os dois blocos somavam 280px de altura para um
-          conteúdo que cabe em 115px lado a lado. `items-baseline` alinha a
-          primeira linha de base da declaração com a do primeiro canal —
-          alinhar pelo topo deixaria os dois desencontrados, já que 48px e
-          14px têm alturas de ascendente muito diferentes. Abaixo de `lg:`
-          segue empilhado: declaração primeiro, canais depois. */}
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-10 text-left sm:gap-12 lg:grid lg:grid-cols-3 lg:items-baseline lg:gap-16">
-        {/* A declaração substitui o título genérico da seção (que só repetia
-            "Contato") — é o encerramento da narrativa aberta na Hero, não
-            uma legenda de área de contato. A quebra em duas linhas via `<br>`
-            só se aplica a partir de `sm:`; em mobile o texto flui e quebra
-            naturalmente onde couber, nunca forçado no ponto editorial. */}
-        <h2 className="font-display text-h2 font-medium lg:col-span-2">
-          {dictionary.contact.declarationLine1}
-          <br className="hidden sm:block" />{' '}
-          {dictionary.contact.declarationLine2}
-        </h2>
+    <section id="contact" data-tone="dark" className="bg-ink text-paper">
+      {/* O fio do último capítulo continua sobre o ink, vindo do Reel. */}
+      <ChapterMark id="contact" tone="paper" />
+      <div className="lg:grid lg:min-h-[100svh] lg:grid-cols-2">
+        <div
+          ref={photoRef}
+          className="relative aspect-[4/5] overflow-hidden lg:order-2 lg:aspect-auto"
+        >
+          <div
+            className={cn(
+              'absolute inset-0 transition-[clip-path] duration-[1600ms] ease-[var(--ease-out)] motion-reduce:transition-none',
+              curtainRevealed
+                ? '[clip-path:inset(0_0_0_0)]'
+                : '[clip-path:inset(100%_0_0_0)]',
+            )}
+          >
+            {/* 12% mais alta que o quadro para o parallax nunca mostrar borda.
+              Decorativa: o conteúdo da seção é o texto e os canais. */}
+            <motion.img
+              src="/assets/images/gallery-07.webp"
+              alt=""
+              width={1474}
+              height={1920}
+              loading="lazy"
+              decoding="async"
+              style={reducedMotion ? undefined : { y: photoY }}
+              className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover object-[50%_30%]"
+            />
+          </div>
+        </div>
 
-        {/* Créditos editoriais, não uma lista de links: rótulos na voz do
-            metadado (voz compartilhada com o subtítulo da Hero), alinhados à
-            espinha junto com a declaração acima no mobile. A partir de `lg:`,
-            a coluna de canais ocupa 1/3 da grade mas o Grid a estica para
-            preencher toda essa largura (`justify-items: stretch` é o padrão)
-            — sem `items-end`, os links (cada um com sua própria largura de
-            conteúdo) ficavam alinhados à esquerda *dentro* dessa coluna
-            larga, longe da borda direita da seção. `justify-self-end` encolhe
-            o bloco de volta à sua largura de conteúdo e o empurra para a
-            borda direita da coluna; `items-end` faz o mesmo dentro do próprio
-            `<ul>`, alinhando cada canal à direita mesmo com larguras
-            diferentes entre eles (correção da Etapa 9). */}
-        <ul className="flex flex-col items-start gap-4 lg:items-end lg:justify-self-end">
-          {contactChannels.map((channel) => (
-            <li key={channel.id}>
-              <ContactChannelItem channel={channel} />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col justify-end px-5 pt-16 pb-20 lg:pt-32 lg:pr-16 lg:pb-24">
+          <h2 className="font-display text-[clamp(3rem,7vw,7.5rem)] leading-[0.95] font-light italic">
+            <LineReveal>{dictionary.nav.links.contact}</LineReveal>
+          </h2>
+
+          <div
+            ref={contentRef}
+            className={cn(
+              REVEAL_V3,
+              contentRevealed ? REVEAL_V3_SHOWN : REVEAL_V3_HIDDEN,
+            )}
+          >
+            <p className="mt-6 max-w-[26rem] font-display text-body text-muted-paper">
+              {dictionary.contact.declarationLine1}{' '}
+              {dictionary.contact.declarationLine2}
+            </p>
+
+            {email?.status === 'defined' && (
+              <div className="mt-14">
+                <p className={cn(LABEL, 'text-muted-paper')}>
+                  {dictionary.footer.projects}
+                </p>
+                <a
+                  href={email.href}
+                  className={cn(
+                    'mt-3 inline-block max-w-full font-display text-[clamp(1.5rem,2.6vw,2.5rem)] font-light break-all underline decoration-1 underline-offset-[0.18em] transition-opacity duration-200 hover:opacity-70 sm:break-normal',
+                    FOCUS_RING,
+                  )}
+                >
+                  {email.href.replace('mailto:', '')}
+                </a>
+              </div>
+            )}
+
+            <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+              {others.map((channel) => (
+                <li key={channel.id}>
+                  <ContactChannelItem channel={channel} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   )

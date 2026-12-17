@@ -1,302 +1,153 @@
-# Design — Lucas Calzoni
+# Design — Lucas Calzoni (v3 · "Agência")
 
-Direção visual, narrativa de UX e o design system completo (tokens e specs concretos). Este documento absorveu o antigo `design-system.md`: o *porquê* e o *quanto* moram no mesmo lugar, porque separá-los foi a origem da maioria das divergências históricas do projeto.
+Direção visual, narrativa e design system completo. **A v3 substitui integralmente a v2 ("editorial minimalista")**: por decisão do Lead em 2026-12-16, o site é repaginado para ler como uma landing de agência, tendo como referência de arte **vonder.ai** (estúdio Rejouice). Tudo o que a v2 proibia e a v3 permite está listado na seção 11.
 
-> **Estado deste documento**: descreve o site **como ele está hoje**. Onde este documento divergia do código, o código foi tratado como verdade e o texto foi corrigido — as divergências resolvidas estão listadas na seção 10.
+> **Regra de referência**: copiamos **técnica, estrutura, ritmo e proporção** da Vonder. Nunca copiamos assets, texto, marca, logotipo ou fontes licenciadas dela. Capturas de referência ficam em `docs/design-references/vonder/` (uso interno, não publicadas no site).
 >
-> **Objetivo operacional**: o Implementer não deveria precisar tomar nenhuma decisão visual não coberta aqui. Se um caso não estiver previsto, a tarefa para e volta para o Lead.
+> **Prioridade da fase**: arte primeiro. Performance (peso de vídeo, LCP) é tratada numa segunda etapa — ver `architecture.md` §8. Acessibilidade **não** é adiada.
 
 ---
 
 # 1. Direção visual
 
-**Editorial minimalista** com tom cinematográfico. A sensação-alvo é a de um programa de teatro impresso em papel bom: silencioso, confiante, sem urgência — o oposto de uma landing page que tenta vender algo.
+**Cinematográfico, editorial e silencioso, com produção de agência.** A página deve parecer uma campanha fotografada e montada por um estúdio: fotografia e vídeo dominantes, serifa grande e leve, micro-rótulos em caixa alta, muito ar em branco, e movimento que acontece com o scroll.
 
-**Tom obrigatório**: editorial, cinematográfico, elegante, premium, minimalista, silencioso, sofisticado, intencional. Nunca chamativo por chamar atenção — **qualquer elemento que pareça "efeito" antes de parecer "composição" está errado.**
+## 1.1 O que extraímos da Vonder (inventário)
 
-## 1.1 O DNA estabelecido pela Hero
+Medido no site ao vivo em 1440×900. Capturas: `hero-loaded.webp`, `hero-scroll.webp`, `sections-1..4.webp`.
 
-A Hero é o padrão de referência do projeto. O que ela fixou vale para o site inteiro:
-
-| Elemento | Valor estabelecido |
-|---|---|
-| Container | `max-w-[1440px]` centralizado + padding lateral responsivo, idêntico ao da Navbar |
-| Alinhamento | Esquerda, na espinha |
-| Display | `font-display`, entrelinha fechada, peso 500 |
-| Cor de destaque | Uma única aparição, no elemento mais importante |
-| Voz secundária | Caixa alta + tracking aberto |
-| Ação | Contorno fino, sem preenchimento |
-| Cantos e sombras | Retos; nenhuma sombra |
-| Motion | Chegada única, escalonada, executada uma vez |
-| Fotografia | Full-bleed, escurecida por `brightness`, nunca animada |
-
-Alterações na Hero exigem decisão explícita de Lead, não ajuste de polish.
+| Aspecto | Vonder | Tradução para o Lucas |
+|---|---|---|
+| Hero | Plate liso oliva-acinzentado com grão; wordmark serifado gigante de borda a borda; sujeito recortado (vídeo com alfa) **na frente** do wordmark; frase em itálico + subtítulo + CTA centralizados sobre o torso | Idêntico na estrutura — ver §8 Hero |
+| Chegada do sujeito | Vídeo começa invisível em `scale(.76) translateY(-155px)`, chega a `scale(1)` em ~2s com desaceleração, toca **uma vez** (9,7s) e congela no último quadro | Idêntico — vídeo do ator, 8s |
+| Tipografia | Uma serifa (GT Canon, 300/400, itálico) para títulos **e** texto; uma grotesca só para micro-rótulos 11px caixa alta | Newsreader (300/400 + itálico) para tudo; Manrope só para micro-rótulos |
+| Cor | Quase monocromática: tinta `#0F0F0F`, papel `#EFEEE9`, branco, pedra clara; sem cor de acento | Monocromática; o acento dourado da v2 é aposentado (§3) |
+| Navegação | Botão "MENU ⠿" claro de canto arredondado no topo esquerdo; links mínimos à direita; menu em overlay | Idêntico em estrutura (§8 Navbar) |
+| Declarações | Parágrafo serifado centralizado ~36px cujas palavras passam de cinza a tinta conforme o scroll; ícones pequenos inline; palavras sublinhadas | Abertura de Sobre (§8) |
+| Listas | Linhas com fio de 1px: título serifado à esquerda, descrição em cinza no meio, imagem à direita | Trabalhos (§8) |
+| Faixas de imagem | Carrossel horizontal de cards de foto, rótulo caixa alta + descrição serifada cinza | Galeria (§8) |
+| Split editorial | Retrato sangrado de um lado, citação centralizada do outro, rótulos verticais rotacionados nas bordas | Galeria/Depoimento (§8) |
+| Fecho | Foto sangrada com título em itálico sobreposto + link sublinhado em caixa alta | Contato (§8) |
+| Footer | Preto com grão, muito espaço vazio, colunas minúsculas em caixa alta | Footer (§8) |
+| Motion | Rolagem suave (Lenis); revelações ligadas ao scroll; nada pulsa nem fica em loop | §7 |
 
 ## 1.2 Princípios
 
-**1. A espinha.** Existe uma linha vertical invisível na página: a coordenada onde começam o wordmark da Navbar e o nome na Hero. **Todo título de seção e todo bloco estrutural nasce nessa linha.** É o dispositivo mais forte de unidade do projeto — mais do que cor ou tipografia.
+1. **A imagem manda.** Fotografia e vídeo ocupam a maior área de toda seção que os tem. Texto é legenda de campanha, não conteúdo de documento.
+2. **Uma serifa, dois registros.** Romano leve para afirmar, itálico para a voz poética (frases de efeito, nomes de seção sobre imagem). A grotesca nunca passa de 12px.
+3. **Monocromia.** Contraste por luminosidade e escala, nunca por cor. Não há cor de acento.
+4. **Ar.** Seções claras têm margens verticais generosas (≥ 10rem desktop). Uma seção deve parecer vazia antes de parecer cheia.
+5. **Movimento é montagem.** Movimento acontece na chegada e no scroll, como corte de filme. Nada fica em loop, pulsa ou flutua sozinho.
+6. **Centro para declarações, grade para informação.** Declarações e frases de efeito são centralizadas; listas, fichas e créditos seguem a grade de 12 colunas alinhada à esquerda.
 
-*Exceção justificada*: podem ser centralizados, com razão funcional ou compositiva, elementos pontuais — indicadores (seta de scroll), controles de navegação (setas, contador), conteúdo de modal. A regra governa a **estrutura**, não cada elemento isolado dentro dela. O que **não** é exceção aceitável é centralizar o conteúdo principal de uma seção inteira por falta de composição melhor — foi exatamente isso que tornou o Contato a seção mais genérica do projeto antes da refatoração.
-
-**2. O acento é assinatura, não decoração.** Uma aparição de acento por seção, sempre no elemento mais importante dela. Se o acento se repete dentro de uma seção, deixa de significar algo.
-- Nunca em texto corrido.
-- **Não contam como "a aparição"** os usos convencionais de estado — anel de foco, borda de item ativo, hover de link. Esses são feedback, não ênfase editorial, e podem coexistir.
-- Exceções exigem justificativa compositiva explícita, registrada aqui.
-
-**3. Duas vozes tipográficas, nunca três.** A serifada fala em títulos e nomes de obra. A grotesca em caixa alta com tracking aberto é a **voz do metadado**. Texto corrido é grotesca normal. Não existe quarta voz. Um degrau tonal (mesma família, cor secundária) **não** conta como voz nova — é o recurso correto para hierarquia interna.
-
-*Exceção nomeada*: a assinatura manuscrita do ator, no fecho de Sobre (ver "Assinatura" na spec da seção), não é uma voz tipográfica — é uma **marca de ocorrência única**, da mesma natureza de um selo ou carimbo. Nunca compõe texto, nunca ganha um segundo consumidor. Não abre precedente para nenhum script futuro; se algo cogitar reusá-la ou introduzir um segundo elemento manuscrito, é decisão de Lead, não extensão de implementação.
-
-**4. Densidade decrescente.** A Hero tem quatro elementos em uma tela inteira: essa é a densidade máxima do topo. Seções seguintes podem ser mais densas que a Hero, mas nenhuma pode parecer cheia. Se uma seção precisa de scroll interno ou abreviação para caber, corta-se conteúdo — não espaço.
-
-**5. Arestas retas.** Sem cantos arredondados, sem sombras. Canto arredondado + sombra é vocabulário de interface de aplicativo; aresta reta é vocabulário de impresso.
-
-**6. Contraste por luminosidade, nunca por peso.** Hierarquia se resolve com tamanho e cor, não engrossando fontes. Peso 500 é o teto do display; corpo em 400.
-
-**7. Movimento é chegada, nunca ambiente.** Nada pulsa, flutua, gira ou repete. Depois que a página assenta, ela fica imóvel. *(Ver a exceção única e justificada da seção Sobre em 7.3.)*
-
-## 1.3 O arco claro/escuro
-
-O tom cinematográfico vem da estrutura de luz da página, não de elementos gráficos, gradientes ou efeitos:
+## 1.3 O arco de luz
 
 ```
-Hero (escuro) → Sobre (claro) → Trabalhos (claro) → Galeria (escuro) → Contato (escuro) → Footer (escuro)
+Hero (plate oliva, escuro) → Sobre, Trabalhos e Galeria (uma superfície `paper` contínua) → Reel (ink com grão: a sala apaga as luzes) → Contato (tela dividida, escuro) → Footer (uma linha, preto)
 ```
-
-A página **abre e fecha com a mesma autoridade visual**. O miolo claro é o dossiê — a parte factual, de leitura longa, onde o fundo claro serve à legibilidade. O retorno ao escuro na Galeria não é interrupção: é a sala apagando de novo para projetar, e permanece apagada até o fim.
 
 ---
 
-# 2. Narrativa da página
+# 2. Narrativa
 
-A página conta uma história em cinco tempos. Cada seção tem uma **função narrativa** — não é "mais uma seção".
-
-| # | Seção | Função narrativa | Como recebe a anterior |
+| # | Seção | Função | Tradução Vonder |
 |---|---|---|---|
-| 1 | **Hero** | *A aparição.* Estabelece presença. Diz apenas quem é. | — |
-| 2 | **Sobre** | *O dossiê.* O rosto ganha ficha, história e voz. **É o carro-chefe.** | O escuro abre para a luz — acender a sala depois do trailer |
-| 3 | **Trabalhos** | *A prova.* A história ganha evidência verificável. | Continuidade luminosa, um degrau de profundidade a mais |
-| 4 | **Galeria** | *O corpo em cena.* Volta ao registro visual, agora como repertório. | O escuro retorna — a sala apaga para projetar |
-| 5 | **Contato** | *O convite.* Fecha o círculo e chama para a ação. | Permanece no escuro; fecha com a autoridade da abertura |
-
-## 2.1 Narrativa emocional por seção
-
-- **Hero** — impacto imediato, presença. Retrato full-bleed escurecido, tipografia grande, silêncio ao redor. Nada compete com o rosto e o nome. A referência `design-references/editorial-v2.webp` guiou **organização tipográfica, hierarquia, tracking, alinhamento e uso de cor no nome** — nunca a estrutura da fotografia. Elementos do mockup (laptop, celular, mesa de pedra, brilho ambiente) nunca fizeram parte do design.
-- **Sobre** — **o documento de trabalho.** Deixa de ser "um texto sobre uma pessoa" e passa a ser o dossiê que o diretor de elenco levaria impresso para a sala de audição: declaração em primeira pessoa, placa fotográfica de arquivo, ficha técnica, biografia, formação, habilidades e representação, em bandas separadas por fios de largura total. É a seção mais longa e densa da página.
-- **Trabalhos** — credibilidade profissional. Lista editorial vertical inspirada em programas de teatro: ano, título e categoria sempre visíveis; papel, direção, companhia, local e descrição revelados sob demanda. **É a seção mais autoral do projeto e sua estrutura não deve ser refeita.**
-- **Galeria** — ensaio fotográfico, não visualizador de arquivos. Palco editorial (imagem principal grande + miniaturas de navegação), nunca grade genérica nem carrossel de biblioteca. A caixa se adapta ao enquadramento de cada foto, nunca o contrário.
-- **Reel** — **encerramento da Galeria**, não abertura nem seção própria. É a passagem das imagens estáticas para o ator em movimento, imediatamente antes do convite de contato.
-- **Contato** — direto e sóbrio, com presença. Sem formulários; apenas os canais certos.
-
-## 2.2 Hierarquia tipográfica da página
-
-Consequência de Sobre ter virado carro-chefe. Verificável em pixels:
-
-| Posição | Elemento | Escala máxima |
-|---|---|---|
-| 1º | Nome na Hero (H1) | **80px** |
-| 2º | Declaração de Sobre | **60px** |
-| 3º | Declaração do Contato (H2) | **48px** |
-| 4º | Títulos de item em Trabalhos | **28px** |
-
-Sobre não vence a Hero em tamanho — **vence em permanência**. É a seção mais longa, mais densa e a única que o visitante volta a consultar.
+| 1 | Hero | A aparição: o ator vira para a câmera | Hero Vonder |
+| 2 | Sobre | Quem é, em uma declaração + ficha | Intro com palavras reveladas + "Watch the film" |
+| 3 | Trabalhos | A prova | Lista "Product Details" |
+| 4 | Galeria + Reel | O corpo em cena | Faixa "Less phone. More presence." + split com retrato |
+| 5 | Contato | O convite | Fecho "Prescription" |
+| 6 | Footer | Assinatura | Footer Vonder |
 
 ---
 
 # 3. Cores
 
-Nenhuma cor nova pode ser introduzida.
-
-**Modo claro** (Sobre, Trabalhos):
-
 | Token | Hex | Uso |
 |---|---|---|
-| `background` | `#FAF9F6` | Fundo de seção |
-| `foreground` | `#171614` | Texto principal |
-| `muted-foreground` | `#6B675F` | Texto secundário, rótulos, legendas |
-| `border` | `#E4E1DA` | Divisores, bordas sutis |
-| `accent` | `#8A6D4E` | Links, hover, foco, estado ativo, sublinhados — **uso esparso, nunca como fundo grande** |
+| `ink` (`--foreground` claro) | `#0F0F0F` | Texto principal, botões escuros, Footer |
+| `paper` | `#EFEEE9` | Fundo de seção "papel"; texto sobre escuro |
+| `white` (`--background` claro) | `#FFFFFF` | Fundo de seção "branco" |
+| `stone` (`--surface`) | `#EFEDE8` | Fundo de cards de imagem / placas |
+| `plate` | `#6F6D64` | **Exclusivo da Hero**: fundo oliva-acinzentado atrás do ator |
+| `muted` claro | `#6B6B66` | Texto secundário sobre branco/papel (5.3:1 sobre branco) |
+| `muted` escuro | `#9A9992` | Texto secundário sobre ink (≥ 6:1) |
+| `line` claro | `#E2E0DA` | Fios de 1px |
+| `line` escuro | `color-mix(paper 16%, ink)` | Fios sobre escuro |
 
-**Modo escuro** (Hero, Galeria, Contato, Footer), aplicado pela classe `.section-dark`:
-
-| Token | Hex | Uso |
-|---|---|---|
-| `background` | `#111110` | Fundo de seção |
-| `foreground` | `#FAF9F6` | Texto principal |
-| `muted-foreground` | `#8F8B83` | Texto secundário. **5.57:1** sobre `#111110`. |
-| `border` | derivado por `color-mix` | Fios estruturais |
-| `accent` | `#8A6D4E` | Mesmo acento, mantém identidade entre seções |
-
-**`--muted-foreground` no escuro é um valor explícito, não um `color-mix`.** O token nunca havia sido redefinido para fundos escuros e herdava o valor calibrado para fundo claro (`#6B675F`), caindo para 3.35:1 — abaixo do mínimo AA. Qualquer consumidor de `text-muted-foreground` dentro de `.section-dark` passa a usar `#8F8B83` automaticamente.
-
-## 3.1 Restrições de cor
-
-- **Sem `--accent-muted`**: usos discretos do acento se resolvem com opacidade nativa do Tailwind (`accent/6`, `accent/10`). Um segundo tom só se justifica se for **reutilizável em múltiplas seções** — nunca com escopo de uma seção só.
-- **O acento nunca é cor de texto sobre fundo escuro** (mede 3.94:1 sobre `#111110`) nem sobre `--surface` (4.25:1). Nesses contextos o sinal vira um filete/borda, que precisa apenas de 3:1 como componente de UI. Sobre `--background` (`#FAF9F6`) ele mede **4.56:1** e pode ser texto.
-- **Gradientes decorativos são proibidos.** O único gradiente permitido é funcional: o overlay vertical de legibilidade sobre a fotografia da Hero (preto 30–50%, nunca cor do acento). Gradientes **laterais** sobre fotografia foram testados e rejeitados.
-
-## 3.2 Superfícies
-
-Profundidade entre seções claras é criada **apenas** por passos de luminosidade dentro do mesmo matiz — nunca por cor nova, gradiente, vinheta, textura ou sombra.
-
-| Token | Hex | Uso |
-|---|---|---|
-| `surface` | `#F3F1EB` | Primeiro passo de profundidade (Trabalhos) |
-| `surface-muted` | `#ECE9E2` | Segundo passo — **sem consumidor hoje**; mantido como passo válido da escala |
+- **O acento `#8A6D4E` é aposentado.** Foco usa `ink` (ou `paper` sobre escuro).
+- **Grão**: Hero e Footer recebem uma camada de ruído (SVG `feTurbulence` estático, opacidade 6–10%, `mix-blend-mode: overlay`). É textura de película, não gradiente; é estático.
+- **Gradientes**: só o véu de legibilidade (preto 0→35%) na base de fotos sangradas com texto por cima. Nenhum gradiente decorativo.
+- **Contraste AA continua obrigatório**: texto sobre `plate` usa `paper` (`#EFEEE9` sobre `#6F6D64` = 4.9:1); o itálico grande da Hero é texto grande (3:1 basta) mas mantém 4.5:1.
 
 ---
 
 # 4. Tipografia
 
-Direção "Cinematográfico Contemporâneo".
+- **Serifa — Newsreader Variable** (já self-hosted). Pesos **300** (display) e **400** (texto/títulos menores). **Itálico passa a ser importado** (`standard-italic.css`): é o segundo registro da voz.
+- **Grotesca — Manrope Variable**, peso 500, **somente** micro-rótulos em caixa alta.
+- GT Canon (fonte da Vonder) é comercial e não é usada.
 
-- **Display/headlines**: **Newsreader Variable** (serifada literária, eixo de peso + eixo ótico), self-hosted via `@fontsource-variable/newsreader` (build `standard.css`, que inclui o `opsz`). Peso **500** em todos os títulos — a família não usa 600, fica pesada demais para o tom pretendido.
-- **Corpo/UI**: **Manrope Variable** (grotesca contemporânea), self-hosted. Pesos: 400 (corpo/UI), 500 (labels/botões), 600 (reservado, sem uso atual).
-- **Itálico**: recurso opcional, nunca padrão de nenhum elemento. Não é pré-carregado — importar `standard-italic.css` só quando um uso pontual for aprovado.
+## 4.1 Escala
 
-## 4.1 As duas vozes (vocabulário obrigatório)
-
-Toda decisão de tipografia começa identificando em qual voz o texto se enquadra:
-
-| Voz | Família | Tratamento | Onde |
+| Token | Valor | Peso | Uso |
 |---|---|---|---|
-| **Display** | Newsreader | Peso 500, entrelinha fechada, sem caixa alta | Nome na Hero, declaração de Sobre, títulos de seção, títulos de item em Trabalhos, declaração do Contato, wordmark do Footer |
-| **Metadado** | Manrope | **Caixa alta + `tracking-meta`**, tamanho pequeno | Subtítulo da Hero, sobrancelha e rótulos de Sobre, anos e categorias em Trabalhos, contador e rótulo do Reel na Galeria, rótulos de canal no Contato, créditos do Footer |
-| *(corpo)* | Manrope | Caixa normal, entrelinha ~1.65 | Biografia, descrições de trabalho — texto para ler, não para escanear |
+| `--text-mast` | `clamp(5.5rem, 21vw, 22rem)` | 400, caixa alta, `leading-[0.8]`, `tracking-[-0.02em]` | **Wordmark gigante da Hero, único consumidor** |
+| `--text-display` | `clamp(2.25rem, 3.4vw, 3.25rem)` | 300 (romano) ou 300 itálico | H1 itálico da Hero; títulos de seção ("A living map…") |
+| `--text-statement` | `clamp(1.5rem, 2.6vw, 2.5rem)` | 400, `leading-[1.2]` | Declaração centralizada com palavras reveladas |
+| `--text-title` | `clamp(1.25rem, 1.6vw, 1.5rem)` | 400 | Títulos de item, de card, citações, itálico sobre imagem |
+| `--text-body` | `1.125rem` (18px), `leading-[1.25]` | 400 | Texto serifado (descrições, bio) |
+| `--text-small` | `1rem` | 400 | Legendas serifadas em cinza |
+| `--text-label` | `0.6875rem` (11px), `tracking-[0.05em]`, caixa alta | Manrope 500 | Micro-rótulos, botões, nav |
 
-A voz do metadado foi estabelecida pelo subtítulo da Hero e é a voz única de toda informação secundária/estrutural do site. É o que faz um ano em Trabalhos e um rótulo de contato pertencerem visivelmente à mesma página.
-
-## 4.2 Escala
-
-Todos os tokens vivem em `@theme inline` (`src/index.css`).
-
-| Token | Valor | Consumidor |
-|---|---|---|
-| `--text-h1` | `clamp(2.75rem, 2rem + 5vw, 5rem)` | Nome na Hero |
-| `--text-h2` | `clamp(1.75rem, 3.5vw, 3rem)` | Título de seção; declaração do Contato |
-| `--text-h3` | `clamp(1.125rem, 1.5vw, 1.5rem)` | Rubrica genérica de subtítulo — **sem consumidor hoje**, reservada |
-| `--text-statement` | `clamp(1.75rem, 3.6vw + 0.5rem, 3.75rem)` | **Exclusivo da declaração de Sobre** |
-| `--text-list-title` | `clamp(1.25rem, 2.2vw, 1.75rem)` | Título de item de lista editorial (Trabalhos) |
-| `--text-hero-tagline` | `clamp(1.125rem, 1.9vw, 1.375rem)` | Tagline da Hero |
-| `--tracking-meta` | `0.15em` | Voz do metadado |
-
-- Corpo de prosa: `1rem`–`1.125rem`. Legenda/meta: `0.875rem`. Rótulos: `0.75rem`.
-- Line-height: 1.15 em H1; 1.2 em H2/H3; 1.05 na declaração de Sobre; **~1.65 em parágrafos de prosa** — aplicado só nesses parágrafos, nunca em elementos de UI que também usam `text-base`/`text-sm`.
-- Letter-spacing: `-0.015em` em H1/H2/declaração; `0.005em` em prosa; normal em UI/rótulos.
-
-### Três regras de escala aprendidas por defeito
-
-Cada uma nasceu de um bug real e existe para não se repetir:
-
-1. **Um valor fixo ao lado de um `clamp()` é uma armadilha silenciosa.** Parece correto na largura em que foi calibrado a olho e quebra nas outras. Qualquer elemento que acompanhe visualmente um título fluido precisa **ou ser fluido também, ou ter sua proporção verificada em 2–3 larguras**. Origem: a tagline da Hero usava dois valores fixos ao lado de um H1 fluido, e a razão H1:tagline ia de ~2.5x em mobile a ~4.4x em desktop sozinha.
-
-2. **Espaçamento vertical junto de tipografia fluida deve escalar junto** (ainda que em degraus, sem precisar de `clamp()`). Origem: `gap-4` fixo entre nome e tagline representava ~40% da altura do H1 em mobile e ~17% em desktop.
-
-3. **Um `clamp()` cujo termo `vw` só ultrapassa o piso em larguras grandes é, na prática, um valor fixo.** `--text-h3` fica achatado em 18px abaixo de 1200px de viewport — ou seja, em quase todo mobile, tablet e desktop comum ele nunca chega a ser maior que o corpo de texto. Por isso Trabalhos ganhou `--text-list-title` próprio em vez de alargar `--text-h3`: **papéis tipográficos diferentes não compartilham token só porque coincidem em valor.** Antes de reaproveitar `--text-h3`, confirmar que o papel é mesmo "subtítulo de prosa", não "título de item de lista".
+- Letter-spacing negativo leve (`-0.01em` a `-0.02em`) em toda serifa ≥ 20px.
+- A grotesca nunca aparece em texto corrido nem acima de 12px.
 
 ---
 
-# 5. Espaçamento, grid e composição
+# 5. Grade, espaço e forma
 
-- Grid de 12 colunas, `max-width` de conteúdo **1440px**, padding lateral responsivo: `1.5rem` mobile, `2.5rem` tablet, `4rem` desktop.
-- Breakpoints: mobile `<640px`, tablet `640–1024px`, desktop `>1024px`.
-- Padding vertical de seção: `4rem` mobile, `6rem` tablet, `8rem` desktop — consistente em todas as seções, sem variação arbitrária.
-
-## 5.1 A espinha — regra estrutural
-
-O container é **idêntico** em Navbar, Hero e em todas as seções:
-
-```
-mx-auto  +  max-w-[1440px]  +  px-6 sm:px-10 lg:px-16
-```
-
-**Os três elementos são obrigatórios juntos.** Omitir `mx-auto max-w-[1440px]` e manter só o padding **parece correto até 1440px e quebra acima disso** — o conteúdo cola na borda real da viewport enquanto a Navbar continua centralizada. Foi exatamente esse o defeito encontrado na Hero. **Toda seção nova deve ser verificada acima de 1440px**, não só nos breakpoints padrão.
-
-## 5.2 Arestas, sombras e divisores
-
-Vocabulário de impresso, não de interface de aplicativo:
-
-- **Cantos**: retos. Sem `rounded-*` em fotografias, contêineres de seção ou blocos de conteúdo. *Exceção*: controles de terceiros já instalados (switch do toggle de idioma) mantêm seu raio próprio — são controles, não superfície editorial.
-- **Sombras**: nenhuma. Profundidade vem de luminosidade de superfície.
-- **Divisores**: fios de 1px na cor `border` do tema vigente. Nunca 2px, nunca tracejado, nunca duplo.
-- **Fotografias**: assentam diretamente sobre o fundo, sem moldura, borda ou cartão.
+- **Container**: margem lateral fixa de `20px` em todos os breakpoints para nav e elementos sangrados (a Vonder usa margens finas e iguais). Conteúdo textual usa grade de 12 colunas, gutter `20px`, centralizada em até `1240px`.
+- **Espaço vertical de seção**: `6rem` mobile / `8rem` tablet / `11rem` desktop.
+- **Cantos**: **controles** (botões, menu, cards de vidro) têm raio `8px`. **Fotografia, vídeo e seções** têm canto reto.
+- **Sombras**: nenhuma.
+- **Fios**: 1px, cor `line`.
 
 ---
 
-# 6. Princípios de imagem
+# 6. Imagem e vídeo
 
-- **Nenhum arquivo em `public/assets/` é editado.** As fotografias são materiais reais e definitivos do ator; todo tratamento é CSS sobre a imagem intacta (`object-position`, `brightness`, `grayscale`), nunca recorte, conversão ou reprocessamento do arquivo.
-- **Fotografia nunca é animada**: sem zoom contínuo, Ken Burns ou parallax. Ela é o frame fixo sobre o qual o conteúdo chega.
-- Fotografias assentam diretamente sobre o fundo, sem moldura, borda, canto arredondado ou sombra.
-
-## 6.1 Os três tratamentos, e apenas três
-
-| Tratamento | Onde | Por quê |
-|---|---|---|
-| **Cor, escurecida** (`brightness-50`) | Hero | A foto é fundo; o escurecimento é o único recurso de contraste/atmosfera da seção |
-| **Cor plena** | Galeria, pôster do Reel | A foto é o conteúdo. Material de casting depende de cor fiel |
-| **Escala de cinza** (`grayscale(1) contrast(1.06)`) | **Apenas a placa de Sobre** | A foto é um *documento*, não uma imagem |
-
-**Por que a escala de cinza existe e é restrita a um lugar.** Todo o material fotográfico do ator foi feito em estúdio sobre fundo frio (matiz 221–264°); a superfície de Sobre é quente (45°). Tentativas de **aproximar** o fundo da foto da cor da página falharam por medição: o canal vermelho da pele (186) está *acima* do canal mais escuro do fundo (182), então nenhuma curva tonal global separa os dois — 93 combinações de `brightness`/`contrast` foram varridas, e toda curva que leva o fundo ao branco leva o rosto junto. A escala de cinza **não tenta casar**: ela declara a foto como documento, e cinza neutro sobre papel quente é um par legítimo de impresso.
-
-**Regra a preservar**: correção cromática de fotografia **nunca é validada por média de amostra** — só por inspeção da imagem inteira, e **o critério de reprovação é sempre o sujeito, nunca o fundo.** Se o rosto perde presença, o tratamento está reprovado mesmo que o fundo tenha "casado".
+- **Originais em `public/assets/images/` continuam intocados.** Derivados (recortes, vídeo com alfa, pôsteres, miniaturas) são **arquivos novos** em `public/media/`, gerados por pipeline reprodutível (ver `architecture.md` §9).
+- **Tratamentos permitidos**: cor plena (padrão); recorte com alfa (Hero); véu inferior de legibilidade em foto sangrada com texto. Escala de cinza deixa de ser obrigatória em Sobre.
+- **Fotografia pode se mover com o scroll**: parallax vertical de até 8% da altura e escala até 1.08, sempre ligado ao scroll (nunca autônomo, nunca em loop).
+- **Vídeo gerado por IA**: o vídeo da Hero foi gerado a partir de fotografia real do ator e curado pelo Lead. Nenhum outro uso de imagem sintética sem nova decisão.
 
 ---
 
 # 7. Motion
 
-Convenção única, obrigatória em toda animação do site. Nenhuma seção define seu próprio ritmo.
-
 | Token | Valor | Uso |
 |---|---|---|
-| `--motion-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | Easing único de todo o site — desaceleração pronunciada, sem bounce nem overshoot |
-| `--motion-duration` | `400ms` | Revelações de conteúdo (macro) |
-| `--motion-duration-fast` | `200ms` | Micro-interações: hover, foco, mudança de estado |
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Chegadas |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Transições de estado, overlay de menu |
+| `--dur-fast` | `200ms` | Hover, foco |
+| `--dur-base` | `600ms` | Revelações por scroll |
+| `--dur-hero` | `2000ms` | Chegada do ator |
 
-## 7.1 Princípios
-
-- Toda animação existe para **revelar conteúdo ou dar feedback** — nunca decorativa ou contínua. Sem loops, sem autoplay de movimento.
-- Intensidade contida: deslocamentos no máximo **~8px**, zoom no máximo `scale(1.04)`, sempre combinados com `opacity` — nunca só `transform`.
-- Escalonamento usa os **próprios tokens como valores de atraso** (0 / 200ms / 400ms), em vez de inventar uma constante de intervalo nova.
-- Revelações que precisam animar entrada **e saída** (Radix Collapsible/Accordion) usam `@keyframes` referenciando os tokens — `transition` sozinha não anima o desmonte.
-- `prefers-reduced-motion: reduce` remove a animação ou troca por uma transição instantânea. **Nunca deixa o usuário sem indicação de mudança de estado.**
-- **Nenhuma animação carrega informação.** Se todo o motion for removido, nada é perdido.
-
-## 7.2 A chegada da Hero
-
-Nome, tagline, CTA e indicador de scroll surgem uma única vez ao carregar: fade + deslocamento vertical de 4px (menor que o padrão — aqui o foco é o easing, não a distância), escalonados em 0 / 140ms / 280ms, com duração própria de **1000ms**.
-
-A duração é maior que `--motion-duration` porque este é um evento **único por visita**, diferente das revelações por interação repetida de Trabalhos e Galeria. Depois da chegada, **nenhum elemento da Hero permanece animado**. O indicador de scroll deixou de usar `animate-bounce` (fora do vocabulário do site): participa da chegada e depois fica estático.
-
-## 7.3 Scroll reveal — a exceção única
-
-**Regra geral: seções não animam ao entrar na viewport.** Três razões: (a) a fronteira entre "revelar conteúdo" e "decorar" fica indefensável quando todo bloco anima; (b) é o efeito mais associado a template genérico de portfólio; (c) se tudo tem chegada, a chegada da Hero deixa de ser especial.
-
-**A exceção é a seção Sobre, e apenas ela**, por decisão explícita de Lead ao promovê-la a carro-chefe. É a única seção que se anuncia. A narrativa do movimento é *o dossiê sendo montado sobre a mesa*: primeiro a pauta é traçada, depois a folha assenta.
-
-| # | Elemento | De → Para | Duração | Atraso |
-|---|---|---|---|---|
-| 1 | Sobrancelha + declaração | `opacity 0`, `translateY 6px` → estado final | 400ms | 0 |
-| 2 | Placa | idem | 400ms | 200ms |
-| 3 | Fio da banda | `scaleX(0)` → `scaleX(1)`, origem à esquerda | 400ms | 0 |
-| 4 | Conteúdo da banda | `opacity 0`, `translateY 6px` → estado final | 400ms | 200ms |
-
-- Cada banda anima quando **ela** entra na viewport; não há escalonamento entre bandas (escalonar bandas já visíveis produz espera artificial).
-- Cada revelação acontece **uma vez por visita** e não re-anima.
-- O fio é um elemento próprio, não `border-t` da banda: largura de borda não é animável de forma composta pela GPU.
-- Sob `prefers-reduced-motion`, **todos os beats são desligados** — tudo já no estado final, sem fade de substituição (não há mudança de estado a comunicar).
-
-## 7.4 Interações
-
-| Interação | Comportamento | Duração |
-|---|---|---|
-| Hover em imagem/card clicável | Zoom leve `scale(1.02–1.04)` | 200ms |
-| Hover em link de texto | Sublinhado ou filete; cor `accent` **apenas onde o contraste permite** (ver 3.1) | 200ms |
-| **Placa de Sobre, ponteiro fino** | `grayscale(1)` → `grayscale(0.1)` — *o documento vira pessoa* | 400ms |
-| Foco | `FOCUS_RING`: contorno `accent` 2px, offset 2px, nunca cortando o texto | Instantâneo |
-| Item ativo/aberto | Fundo `accent` 10–15% ou borda `accent` — **nunca só mudança de peso de fonte** | 200ms |
-
-O beat da placa é enriquecimento puro, sob `@media (hover: hover)` (o variante `hover:` do Tailwind já compila assim). Em toque a placa permanece estática — **não criar equivalente de toque**: um tap na foto seria um alvo interativo sem ação.
+- **Rolagem suave global (Lenis)**: duração 1,2s com saída exponencial por gesto de roda; no toque, rolagem nativa. Desligada sob `prefers-reduced-motion`.
+- **Revelações por scroll** em todas as seções, cada uma uma vez só:
+  - títulos de seção por **máscara** (o texto sobe de dentro de uma janela, 1,1s — `LineReveal`);
+  - blocos de texto por fade + `translateY(24px)`, 600ms;
+  - **fios que se desenham** da esquerda para a direita (1,4s — `DrawnRule`) nas linhas do dossiê e dos créditos;
+  - fotos por **cortina** (`clip-path` de baixo para cima, 1,6s) — Contato.
+- **Palavras reveladas** (declaração de Sobre): cada palavra vai de `opacity .35` a `1` conforme o progresso do scroll do bloco — é o único efeito *scrub* de texto.
+- **Reel**: o quadro se abre (máscara) e o pôster desce de 115% para 100%, ligado ao scroll; rótulo que segue o cursor.
+- **Marcas de capítulo**: fio que se desenha de cima para baixo, losango que gira até 45°, numeral que aparece — tudo ligado ao scroll.
+- **Galeria presa**: a seção trava na tela e a faixa de retratos anda na horizontal conforme a rolagem vertical; a foto dentro de cada card anda ±4% em sentido contrário; um fio de 1px marca o progresso.
+- **Parallax de imagem**: só em fotos grandes (Contato, galeria), ligado ao scroll.
+- **Hover em Trabalhos**: as outras linhas recuam para 35% e o título apontado anda 12px.
+- **Nada em loop. Nada autônomo depois que a página assenta.** O vídeo da Hero toca uma vez e congela.
+- **`prefers-reduced-motion: reduce`**: sem Lenis, sem parallax, sem scrub, sem trava da galeria (vira rolagem horizontal nativa); o vídeo não toca — a Hero mostra o **último quadro**; revelações já no estado final.
 
 ---
 
@@ -304,166 +155,110 @@ O beat da placa é enriquecimento puro, sob `@media (hover: hover)` (o variante 
 
 ## Navbar
 
-- Fixa. Transparente (texto claro) sobre o Hero; ao rolar além dele, transiciona para `background` sólido + `border-bottom` de 1px, texto passa a `foreground`.
-- O limiar é **medido ao vivo** (`getBoundingClientRect` sobre o elemento Hero), nunca uma altura fixa — robusto a navegação por âncora e a diferenças de conteúdo entre idiomas.
-- Menu mobile via `Sheet`. Toggle de idioma: `Switch` de dois estados com `aria-label` descrevendo idioma atual e ação.
-- Links âncora: Sobre, Trabalhos, Galeria, Contato — scroll suave via `src/lib/scroll.ts`, sem alterar a URL.
-- **Regra a preservar**: qualquer pedido de "dar mais presença" à Navbar se resolve por tipografia (peso, tracking, cor) antes de se cogitar tamanho/altura. Aumentar a Navbar é mudança estrutural e volta para decisão de Lead.
+- Fixa, sem fundo, sobre todas as seções; margem `20px`.
+- **Esquerda**: botão "MENU ⠿" (`--text-label`, fundo `paper`, texto `ink`, raio 8px, altura 38px). Ao rolar além da Hero, recolhe para um quadrado 38×38 só com o ícone (rótulo em `sr-only`): `ink` sobre seções claras, `paper` sobre seções escuras.
+- **Direita**: toggle PT/EN e link "CONTATO", em `--text-label`.
+- **Tom automático**: seções escuras se marcam com `data-tone="dark"` (Hero, Contato, Footer); a Navbar mede ao vivo qual seção está sob ela e usa `paper` sobre escuras, `ink` sobre claras. Medido, nunca suposto pela ordem das seções.
+- **Menu overlay**: painel `paper` cobrindo a tela; links das seções em serifa itálica grande, empilhados à esquerda; botão "FECHAR"; `Esc` fecha, foco preso, foco devolvido ao botão (`Sheet` existente).
+- **Não há wordmark na Navbar**: o nome é a Hero.
 
-## Hero — padrão de referência
+## Hero — réplica da Vonder
 
-- **Fotografia**: retrato full-bleed único, cobrindo a seção inteira em todos os breakpoints, escurecido por `brightness-50` aplicado direto na imagem.
-- **Enquadramento**: `object-position: 65% center` abaixo de `sm` (a foto é paisagem, 1672×941, bem mais larga que qualquer viewport de celular), centro padrão a partir daí.
-- **Overlay**: um único gradiente vertical para legibilidade do texto no terço inferior.
-- **Bloco de conteúdo**: ancorado no terço inferior, alinhado à esquerda, no container padrão. Nome → subtítulo → CTA.
-- **Nome (H1)**: duas linhas, `leading-[0.9]`. A segunda linha usa `--accent` — é a aparição única de acento da seção e o gesto de assinatura do projeto.
-- **Subtítulo**: voz do metadado, largura de leitura limitada.
-- **CTA**: `Button` `variant="outline"` com altura/padding ampliados via `className` — sem criar variante nova. Texto em `--foreground` (não no acento): evita depender do acento para contraste de texto normal; borda e hover usam acento, onde o requisito é 3:1.
-- **Espaçamento nome→tagline**: `gap-4 sm:gap-5 lg:gap-6`, nunca fixo.
-- **Indicador de scroll**: centralizado na viewport — exceção justificada (é indicador, não conteúdo estrutural).
+**Camadas (de trás para a frente):**
 
-## Sobre — "O Dossiê"
+1. **Plate**: `plate` com **luz de estúdio** — gradiente radial estático, mais claro atrás do ator (`#8A877C`) caindo para cantos escuros (`#4B4B44`) — e grão. O ator foi filmado em fundo claro com luz alta; num plate liso ele parecia colado. A luz no plate dá ao fundo a mesma fonte de luz do vídeo (é o que a foto de fundo da referência faz).
+2. **Nome**: "CALZONI" em `--text-mast`, caixa alta, `paper`, centralizado, topo em `max(5.5rem, 10svh)`. Logo abaixo, **"Lucas"** em romano (sem itálico — decisão do Lead, 2026-12-17) com **metade do corpo** do sobrenome (`clamp(1.5rem, 10vw, 11rem)`), alinhado à esquerda **no eixo x do "C"** (os dois num bloco `w-fit` centralizado). Ambos ficam **atrás do ator**: a cabeça cobre o meio do sobrenome e o ator pode cobrir parte do primeiro nome. Bloco `aria-hidden`; o `<h1>` real é sr-only.
+3. **Ator**: vídeo recortado com alfa, centralizado, **enquadramento fechado** (`190svh` desktop, `140svh` mobile — cabeça e peito dominam a tela, como na referência). Topo calculado para o alto da cabeça (14,4% do quadro) cair no meio das letras: `top = mast-top + 7.5vw − 0.144 × altura`. Gradação CSS `brightness(.9) contrast(1.05) saturate(.88) sepia(.1)` para encaixar o vídeo high-key no plate oliva.
 
-**Objetivo**: ser o documento de trabalho que o diretor de elenco levaria para a sala. É a seção mais longa e densa da página.
+**Nada de texto sobre o ator** — sem frase, subtítulo ou CTA na Hero (decisão do Lead, 2026-12-17).
 
-**Os quatro dispositivos**, em ordem de importância:
+**Movimento:**
 
-1. **A ficha antes da prosa.** O recrutador escaneia primeiro e lê depois — a ficha técnica sobe para logo abaixo da declaração e a biografia desce. Maior impacto funcional do plano, custo zero em pixel.
-2. **A placa fotográfica quadrada em escala de cinza.** Pequena (máx. `20rem`), à direita da declaração, sem legenda e sem moldura. O quadrado é o formato mais arquivístico que existe — quadro de prova de contato, chapa de identificação — e é o oposto do enquadramento de retrato de vaidade. **A leitura de documento vem da forma e do tratamento, nunca de um rótulo escrito.**
-3. **A pauta de largura total.** Fios de 1px atravessando **todo o container**, não só a coluna de texto. É o dispositivo que transforma "coluna de conteúdo" em "página de documento" — não reduzir de volta ao escopo da coluna.
-4. **O salto de escala.** Rótulo de 12px em caixa alta ↔ declaração de até 60px em display.
+- **O ator não tem chegada.** Como na referência, ele já está em cena quando a página abre: enquanto o vídeo carrega, o **primeiro quadro** recortado ocupa o lugar exato do canvas; o vídeo assume sem salto.
+- **O nome tem** (pedido do Lead, 2026-12-17): cada letra de "CALZONI" sobe de trás de uma linha de horizonte invisível (corte só por baixo, nunca nas serifas), 90 ms depois da anterior, 1,6 s com `--ease-out`; "Lucas" sobe inteiro em seguida. CSS puro — começa no primeiro quadro do HTML pré-renderizado, sem esperar o JavaScript. Sob reduced motion o nome já nasce no lugar.
+- O vídeo toca **uma vez** (8s: perfil → vira para a câmera → cruza os braços) e o **último quadro** estático assume ao final.
+- Scroll: o ator sobe ~10% e o nome ~4% (parallax leve), sem pin.
+- **Reduced motion**: último quadro estático, sem vídeo nem parallax.
+- **Recorte**: máscara com suavização temporal, descontaminação de borda (remove o cinza do fundo vazado no cabelo/ombros) e estrangulamento de ~1px — elimina a "aura" clara (ver `architecture.md` §9).
 
-**Estrutura**: abertura (sobrancelha + declaração + placa), quatro bandas — Ficha técnica, Biografia (sem rótulo), Formação, Representação — e a assinatura como fecho. A banda de Habilidades entra automaticamente quando houver dados.
+## Capítulos e fio condutor
 
-| Elemento | Spec |
-|---|---|
-| Sobrancelha | Voz do metadado. Reaproveita `nav.links.about` — nenhuma chave de i18n nova |
-| **Declaração** | É o `<h2>` da seção — **não existe título "Sobre" em display**. `--text-statement`, `max-w-[42rem]`, entrelinha 1.05 |
-| Acento | As primeiras palavras da declaração — aparição única da seção. Rima com a Hero: lá o sobrenome (quem é), aqui a vocação (o que faz) |
-| Placa | `aspect-square`, `object-[50%_22%]`, `grayscale contrast-[1.06]`, `20rem`/`16rem`/`15rem` por breakpoint. Alinhada à esquerda no mobile, nunca centralizada |
-| Duas verticais | Espinha (rótulos, `10rem` em `sm:`, `12rem` em `lg:`) e vertical do conteúdo. Toda banda obedece às duas |
-| Rótulos de banda | `<h3>` estilizado na voz do metadado — o nível é semântica (navegação por leitor de tela), não tamanho |
-| Ficha técnica | `<dl>` real, grade de 1/2/3 colunas. **Campo sem valor não renderiza** — nem rótulo órfão, nem traço, nem "[a definir]" |
-| Biografia | Dois parágrafos, `max-w-prose`, **sem rótulo** — rotular a prosa a rebaixaria a mais um campo de ficha |
-| Formação | `{ title, mentors }[]` renderizado como `ul`/`li`. Grade de 2 colunas em `lg:` — **`grid`, nunca `columns-2`** |
-| **Assinatura** | Manuscrita, vetorizada a partir do original do ator. `w-[clamp(200px,22vw,300px)]`, `text-foreground` (tinta, não acento), alinhada à direita, `mt-14` após o fio de fechamento da última banda |
+- As seções abaixo da Hero são **capítulos numerados** (I Sobre · II Trabalhos · III Galeria · IV Reel · V Contato; sem embed real do reel, ele sai e Contato vira IV — `src/lib/chapters.ts`) — a mesma numeração aparece em três lugares, e é ela que costura a página numa sequência só:
+  - **Marca de capítulo** (`ChapterMark`) abrindo cada seção: um fio vertical de 1px que desce da borda da seção anterior e se desenha com o scroll, um losango de 7px que gira até 45° e o numeral romano em serifa itálica. É o único ornamento do site. No Reel o fio desce sobre o `ink` — a passagem do papel ao escuro — e segue escuro no Contato.
+  - **Indicador da Navbar**: fora da Hero, ao lado do botão de menu, o numeral e o nome do capítulo corrente, trocando com um deslize curto.
+  - **Menu overlay**: cada link precedido do seu numeral.
+- Decorativos para leitores de tela (`aria-hidden`): a estrutura vem dos títulos.
 
-**Assinatura — o fecho do dossiê.** O bloco de abertura é a única coisa da seção que ignora as duas verticais e rompe para a esquerda; a assinatura é a única outra exceção, e rompe para a direita — a seção abre e fecha com a mesma licença compositiva, nas duas pontas, nunca no meio.
+## Sobre
 
-- **Cor**: `--foreground`, nunca `--accent`. Dois motivos convergem: a aparição única de acento da seção já foi gasta em "A atuação" (abertura); e uma assinatura de verdade é feita de tinta, não de folha de ouro — script dourado sobre papel leria como convite, não como documento assinado.
-- **Por que ela e não uma logo**: uma logo identifica; uma assinatura *endossa* — "eu respondo por isto". Sobre é a única seção do site sem nenhuma enunciação do nome do ator em texto (a bio fala em "eu", nunca se identifica); a assinatura é a primeira vez que ele diz o próprio nome no carro-chefe do site, e diz com a mão.
-- **Onde não vai**: Navbar (abaixo de ~260px o traço serrilha; e cursiva em cabeçalho fixo lê como papelaria de casamento, não casting), Hero (o nome em 80px já é a declaração de identidade — duplicar é gaguejar), Footer (o wordmark ali é link de "voltar ao topo"; assinatura como controle de navegação está semanticamente errado).
-- **Motion**: reveal próprio (mesmo `useReveal` de toda banda — fade + 6px, mesmo par duração/easing), nunca um ritmo novo. **Proibido animar o traçado como se estivesse sendo escrito** — é o efeito óbvio para SVG de assinatura e é exatamente o que a seção 1.2 proíbe: "qualquer elemento que pareça efeito antes de parecer composição está errado". Uma assinatura que se desenha sozinha diz "olha meu CSS"; uma que simplesmente está lá diz "eu assinei isto".
-- **Implementação**: `src/components/sections/About.tsx`, componente local `Signature` — embutida como JSX (não `<img>`) porque precisa herdar `currentColor`. Path vetorizado por script próprio sobre o canal alfa do PNG original (ferramentas automáticas de vetorização travavam no ambiente); ver comentário do componente para o processo completo.
-
-**Por que a declaração é o `<h2>`**: um `<h2>` "Sobre" acima de uma declaração maior seria um elemento subordinado com mais peso visual que seu próprio título. As duas seções em que o ator **fala** (Sobre, Contato) abrem com declaração; as duas que **catalogam** (Trabalhos, Galeria) abrem com rótulo.
-
-**Por que `grid` e nunca `columns-2`**: multi-coluna CSS balanceia por altura, e a altura muda entre PT e EN — a ordem visual deixa de bater com a ordem do DOM. A grade é determinística.
-
-**Regra a preservar**: um campo cujo valor seja uma **enumeração** recebe estrutura de lista e tipo de dado próprio; nunca um ajuste de tamanho de fonte sobre uma string concatenada. Ajuste tipográfico só resolve campo-outlier que seja realmente prosa.
-
-**Evitar nesta seção**: rótulo na bio; centralização; ícones decorativos; cartões; numeração de itens; segundo uso de acento; **qualquer dado de filmografia** (ver 10, R-02).
+- Fundo `paper`. Três tempos, nesta ordem, sem nada interrompendo os dois primeiros:
+  1. **Declaração + biografia**: micro-rótulo "SOBRE", a declaração (`<h2>`, `--text-statement`, centralizada, palavras reveladas, "A atuação" sublinhado) e, logo abaixo, a biografia na mesma coluna centralizada (máx. 34rem), em `--text-body` `muted-ink` — continuação da frase, não um segundo destaque.
+  2. **Dossiê** em linhas com fio desenhado (grade 12 col.: rótulo em 3, conteúdo em 9): Ficha técnica → Formação → Habilidades (só com dados) → Representação; a assinatura fecha à direita.
 
 ## Trabalhos
 
-**Estrutura preservada — não refazer.**
-
-- Lista editorial vertical, sem filtros e sem categorias, inspirada em programas de teatro. Um único componente para todos os breakpoints (não colapsa para cards).
-- **Estado fechado**: ano à esquerda (voz do metadado), título em destaque (`--text-list-title`), categoria discreta à direita. Em mobile a categoria desce para uma segunda linha via grid — **nunca é ocultada** (é informação real, não decorativa). Separador `border-b` entre itens.
-- **Estado expandido**: mostra apenas os campos existentes no dado. Nenhum campo vazio é renderizado.
-- Implementado sobre a primitiva `Accordion` do `radix-ui` (`type="single" collapsible`): `Trigger`/`Content` já fornecem `button`, `aria-expanded` e `aria-controls` — **não reimplementar esse comportamento manualmente**.
-- **Revelação em cortina**: máscara horizontal (`clip-path: inset()`) lembrando a abertura de uma cortina. Exige `@keyframes`, não apenas `transition`.
-- Sinal de hover: filete sob o título (`decoration-*` + `group-hover`), **não** troca de cor de texto — o acento sobre `--surface` mede 4.25:1. `cursor-pointer` supre o feedback de interatividade.
-- `src/data/work.ts` está preparado para `theater | film | tv | advertising | voice`, mas a UI nunca mostra filtro nem categoria sem itens — a lista é sempre `dado.map(...)`, nunca uma grade fixa de categorias.
-- **Evitar**: converter em cards; imagens de capa por item; filtros ou abas; qualquer coisa que quebre a leitura em lista corrida.
+- Fundo `paper` (a página é uma superfície contínua até o Contato — menos troca de fundo, mais silêncio). Título por máscara, centralizado.
+- **Linha de crédito**: título serifado à esquerda; papel e créditos em `muted-ink` no meio; ano e categoria em micro-rótulo à direita. Fio desenhado no topo de cada linha e um fio de fechamento.
+- **Sem accordion**: tudo o que existe no dado fica visível; campo ausente não renderiza.
+- Hover: ver §7.
 
 ## Galeria
 
-**Mecânica preservada — não refazer.**
+- Fundo `paper`. **Faixa presa à tela** (§7): título por máscara à esquerda e fio de progresso à direita; cards 3:4 com altura de ~58% da tela e micro-rótulo abaixo. Sem contador nem setas — o scroll é o controle.
+- Teclado: um card focado fora da tela traz a faixa até ele.
+- **Lightbox** em tela cheia sobre `ink`: foto inteira, setas e ←/→, `Esc`, foco preso e devolvido.
+- O **split com depoimento** fica fora até existir uma citação real.
 
-- Palco editorial: uma imagem principal grande (`object-contain`, **nunca corta cabeça/braços/corpo** — a caixa se adapta à foto, nunca o contrário) + miniaturas de navegação (`object-cover`; só miniaturas podem cortar). Coluna vertical no desktop, faixa horizontal rolável no mobile.
-- **Sem cromo**: sem cantos arredondados, sem sombra, sem borda em volta do palco. A fotografia assenta direto sobre o fundo escuro, como projeção.
-- Com o cromo removido, a **borda `accent` da miniatura ativa** é o sinal visual dominante e a aparição única de acento da seção.
-- Miniatura ativa indicada por **três sinais simultâneos**: opacidade cheia, borda `accent` e `aria-current="true"`. A rolagem nunca esconde permanentemente a ativa.
-- Contador discreto (`aria-hidden`) e setas anterior/próxima ao lado do palco.
-- **Lightbox**: `Dialog` do shadcn reaproveitado — `object-contain`, setas e `ArrowLeft`/`ArrowRight` sincronizadas com o palco, `Esc` fecha, focus trap, foco devolvido ao elemento que abriu.
-- `thumbnailPosition` (opcional, por foto) ajusta só o recorte da miniatura, nunca da imagem principal.
-- A largura do wrapper da coluna de miniaturas é `6rem` **+ a largura real da scrollbar, medida em runtime** — nunca um valor fixo assumido, já que varia por navegador/SO e é `0` em scrollbars overlay.
-- **Evitar**: qualquer moldura; grade de fotos; legendas sobre a imagem; zoom em hover no palco.
+## Reel (showcase)
 
-## Reel
-
-- **Posição**: último movimento da Galeria — não abertura, não seção própria.
-- Separado das fotografias por um único fio estrutural, anunciado só pelo rótulo "REEL" na voz do metadado — sem H3 nem frase editorial.
-- Pôster estático com botão de play centralizado (centralização justificada: é um controle). Mesmo acabamento do palco: sem borda, canto arredondado ou sombra.
-- **Sem `max-w-*`**: qualquer teto fixo deixa uma sobra lateral que lê como "espaço reservado para mais conteúdo". `w-full` já é contido pela espinha da seção.
-- O `<iframe>` só é montado após o clique. Nunca autoplay, nunca som automático. Sem embed real (`status: 'pending'`), nenhum elemento interativo e nenhum `<iframe>` são montados.
+- Capítulo próprio entre a Galeria e o Contato, fundo `ink` com grão — a página "apaga as luzes" como numa sala de projeção.
+- Marca de capítulo em `paper`, título "Reel" em itálico grande (máscara), "Vídeo de apresentação do ator" em `muted-paper`.
+- Quadro 16:9 de largura total que **se abre** ao entrar na tela (máscara de janela recuada com cantos de 8px até tela cheia; pôster de 115% a 100%), ligado ao scroll.
+- Com mouse: o play central dá lugar a um rótulo "▶ ASSISTIR AO REEL" que segue o cursor com mola. Toque e teclado usam o play central.
+- Toca num `Dialog`; o `<iframe>` só monta aberto. Sem embed real, o capítulo não existe.
 
 ## Contato
 
-- **Paleta escura**, aderindo à espinha — abandonou a centralização genérica anterior (título centralizado + três itens com ícone é o layout padrão de qualquer template gratuito).
-- Composição: **declaração editorial** curta na voz display (`--text-h2`, 2/3 da largura em `lg:`) + canais listados em coluna (1/3, `justify-self-end`), com rótulos na voz do metadado. `items-baseline` alinha a primeira linha de base da declaração com a do primeiro canal — alinhar pelo topo os deixaria desencontrados, já que 48px e 14px têm ascendentes muito diferentes.
-- A quebra em duas linhas da declaração só se aplica a partir de `sm:`; em mobile o texto flui e quebra naturalmente.
-- Canais mantêm ícone + texto visível — nunca ícone sozinho sem `aria-label` e texto acessível.
-- Padding vertical reduzido em relação ao `SECTION_SHELL` padrão: a seção ocupava 60% da viewport para três canais.
-- **Evitar**: centralização do bloco principal; grade de cards; formulário; ícones grandes; qualquer sensação de "rodapé de contato".
+- **Tela dividida** sobre `ink`: retrato `gallery-07` em metade da tela no desktop (topo, 4:5, no celular), num quadro próximo da proporção da foto — o rosto nunca é cortado. Entra por cortina e acompanha o scroll com parallax ±6%.
+- Na outra metade, ancorados na base: "Contato" em itálico grande (máscara), a declaração em `muted-paper`, o micro-rótulo "PARA PROJETOS E CONTRATAÇÕES" com o e-mail em serifa sublinhada, e Instagram/Empresário em micro-rótulo.
 
 ## Footer
 
-- **Paleta escura**, contínua com o Contato, separado dele por um único `border-t` — o fio resolve para o `--border` de `.section-dark`, mais visível que o claro.
-- Encerramento discreto, **não uma sexta seção**: uma única linha, altura mínima.
-- **Wordmark à esquerda**, fechando o loop com a Navbar — a página termina dizendo o mesmo nome com que começou. `text-base` e não `text-lg`: é eco, não repetição.
-- Crédito de desenvolvimento e "voltar ao topo" à direita, na voz do metadado. O acento nunca é cor de texto aqui — só um filete sob o link. `py-1` amplia a área de toque acima de 24px sem alterar o tamanho do texto.
-- **Evitar**: virar seção de conteúdo; múltiplas colunas de links; repetir os canais de contato.
+- Uma linha em `ink`, continuação do Contato, com fio superior: © ano Lucas Calzoni · crédito do desenvolvedor · "VOLTAR AO TOPO". Canais e navegação não se repetem (já estão no Contato e no menu).
 
 ---
 
 # 9. Acessibilidade
 
-- **Contraste AA** em todas as combinações: 4.5:1 para texto normal, 3:1 para texto grande e componentes de UI. Medido com ferramenta, **nunca assumido**.
-- Toda ação só-ícone tem `aria-label` descritivo — nunca genérico como "botão".
-- Navegação 100% por teclado, incluindo lightbox, accordion de Trabalhos e toggle de idioma.
-- Hierarquia de headings coerente, sem nível pulado.
-- `prefers-reduced-motion: reduce` remove ou reduz toda animação de entrada, zoom de hover e revelação em cortina.
-- `lang` do `<html>` reflete o idioma ativo dinamicamente.
-- `scroll-mt-16` nas seções evita conteúdo escondido atrás da Navbar fixa.
-- Imagens sempre com `alt` descritivo — descrever o que a foto mostra, nunca "placeholder". Imagem puramente decorativa (retrato da Hero) usa `alt=""`.
+- AA em toda combinação; medir, nunca assumir.
+- O wordmark gigante é decorativo (`aria-hidden`); o `<h1>` real é texto acessível.
+- Vídeo decorativo: `aria-hidden`, `muted`, `playsInline`, sem controles; não carrega informação.
+- Menu overlay: foco preso, `Esc`, foco devolvido.
+- Faixa horizontal da Galeria operável por teclado (setas) e com rótulos.
+- `prefers-reduced-motion` respeitado em tudo (§7). Lenis desligado nesse caso.
+- `lang` dinâmico; `alt` descritivo; navegação 100% por teclado.
 - **Conteúdo nunca depende de animação para existir.**
 
 ---
 
-# 10. Decisões registradas — não reabrir sem decisão nova
+# 10. Decisões registradas (v3)
 
-Cada item abaixo foi implementado, avaliado e revertido. Reabrir exige decisão explícita de Lead, não ajuste de implementação.
-
-| # | O que foi testado | Por que foi rejeitado |
+| # | Decisão | Motivo |
 |---|---|---|
-| **H-01** | Hero em duas colunas (foto ocupando 45–55%) | Produzia divisão visível entre "coluna escura" e "fotografia" |
-| **H-02** | Fusão da foto da Hero com o fundo por gradiente lateral | Chegou a interceptar o braço do ator com um degradê evidente — o oposto do efeito pretendido |
-| **H-03** | `mask-image` na Hero | Complexidade sem ganho perceptível |
-| **H-04** | Glow radial da Hero | Testado e removido: efeito antes de composição |
-| **H-05** | Monograma "LC" | A composição aprovada provou não precisar dele |
-| **H-06** | `tracking-[0.02em]` no wordmark da Navbar | Sem confirmação visual de ganho perceptível; revertido |
-| **S-01** | Retrato de Sobre com correção cromática (`saturate`/`sepia`) e sangria à direita | A correção calibrada pelo fundo empalideceu o rosto; ampliar um headshot de casting o torna dominante, não integrado. Substituído pela placa quadrada em escala de cinza (ver 6.1) |
-| **S-02** | Sobre sem fotografia nenhuma | Vigorou por uma etapa. Revertido quando Sobre virou carro-chefe: o dossiê tem um rosto |
-| **R-01** | Legenda catalográfica sob a placa ("PL. 01 — RETRATO DE ESTÚDIO") | Removida por decisão de Lead. A leitura documental passou a vir da forma (placa quadrada), não de um rótulo escrito |
-| **R-02** | Recorte de repertório em Sobre (3 papéis + link para Trabalhos) | Implementado e validado no navegador; as mesmas linhas reapareciam idênticas ~600px abaixo, na seção Trabalhos adjacente. **O dossiê descreve o ator; o catálogo lista o trabalho.** |
-| **G-01** | Grade de fotos na Galeria | As fotografias reais são majoritariamente verticais; a grade cortava enquadramento |
-| **G-02** | `max-w-*` no Reel (`2xl`, `3xl`, `4xl`) | O problema não era o valor do teto, era ter um teto — toda sobra lateral lia como espaço vazio reservado |
-| **C-01** | Contato centralizado com ícones grandes | Era o layout padrão de qualquer template gratuito e a única seção que quebrava a espinha |
-| **N-01** | Numeração de seções (`01`, `02`…) e de itens de lista | Soa gimmick |
+| V3-01 | Hero replica a estrutura da Vonder com vídeo do ator gerado por IA (Veo, a partir de `gallery-01`), editado pelo Lead para começar de perfil e terminar no quadro de referência | Pedido do Lead; material do ator era só fotográfico |
+| V3-02 | Wordmark gigante = sobrenome "CALZONI" | Sete letras rendem a mesma escala do "VONDER"; o nome completo em uma linha reduziria a letra pela metade |
+| V3-03 | Newsreader mantida como única serifa, agora com 300 e itálico | Análogo livre mais próximo de GT Canon já self-hosted |
+| V3-04 | Acento dourado aposentado | A referência é monocromática |
+| V3-05 | Performance adiada para segunda etapa | Decisão do Lead: arte primeiro |
+| V3-11 | Entrada do nome na Hero (letras subindo de uma linha de horizonte); palavras da declaração partem de 35% (contraste) | Pedido do Lead e avaliação de desempenho, 2026-12-17 |
+| V3-10 | Reel sai de Sobre e vira capítulo próprio (showcase escuro) depois da Galeria; capítulos passam a cinco | Teste pedido pelo Lead em 2026-12-17 |
+| V3-09 | Reel alinhado à grade do dossiê (coluna de 9) em vez de sangrado; capítulos numerados com marca ornamental, indicador na Navbar e numerais no menu | Pedido do Lead em 2026-12-17: reel "deslocado"; seções divididas e conectadas |
+| V3-08 | Revisão minimalista: fundo único `paper` de Sobre a Galeria; bio colada à declaração; reel em destaque de largura total; galeria presa com faixa horizontal; Contato em tela dividida (rosto inteiro); Footer de uma linha | Pedido do Lead em 2026-12-17 |
+| V3-07 | Placa de Sobre removida; reel vira teaser de Sobre; Trabalhos sem accordion; split de depoimento adiado até haver citação real | Fidelidade à referência sem inventar conteúdo |
+| V3-06 | Hero sem chegada do ator, sem texto sobre ele, enquadramento fechado, "Lucas" sob o "C" com metade do corpo | Revisão do Lead em 2026-12-17: a chegada (scale .76→1) destoava da referência, onde o ator já está em cena |
 
-## 10.1 Divergências resolvidas nesta compilação
+# 11. O que a v3 revoga da v2
 
-Registradas porque o texto anterior afirmava o contrário do que o site faz:
+Revogados: "fotografia nunca é animada", "movimento é chegada, nunca ambiente" (substituído por §7), "sem scroll reveal exceto Sobre", "espinha à esquerda obrigatória", teto de 80px do H1, "sem biblioteca de animação", acento único por seção, `brightness-50` na Hero, proibição de numeração/itálico, Hero "congelada", H-01..H-06 e N-01 da tabela de decisões da v2. A v2 permanece no histórico do Git (`8f0bc97`).
 
-| Afirmação antiga | Verdade atual |
-|---|---|
-| "Sobre é uma seção puramente tipográfica, sem fotografia" | Sobre tem a placa quadrada em escala de cinza (6.1, seção 8) |
-| "A direção de preto-e-branco foi abandonada" | A escala de cinza existe, restrita à placa de Sobre |
-| "Sem scroll reveal — nenhuma seção anima ao entrar na viewport" | Vale para todas as seções **exceto Sobre**, exceção justificada em 7.3 |
-| "A declaração de Sobre nunca passa de `--text-h2`" | Usa `--text-statement` (teto 60px) desde a promoção a carro-chefe (2.2) |
-| "Contato é o segundo momento mais forte da página" | É o terceiro em escala; Sobre é o segundo (2.2) |
-| "Contato e Footer ainda não implementados" | Ambos implementados na paleta escura |
-| "Pendência: cromo antigo no pôster do Reel" | Resolvida junto do reposicionamento do Reel |
-| "Etapas 4–8 pendentes/em andamento" | Todas concluídas — ver `implementation.md` |
+Mantidos: originais de `public/assets/images/` intocados; campo ausente não renderiza; padrão `defined | pending`; mecânica de accordion em Trabalhos; lightbox da Galeria; assinatura em Sobre; regras de acessibilidade.

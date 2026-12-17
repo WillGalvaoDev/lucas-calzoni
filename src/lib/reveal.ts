@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { usePrefersReducedMotion } from './motion'
+
 // Revelação por entrada na viewport — docs/design.md ("Motion") e docs/architecture.md ("Revelação por viewport").
 //
 // Um **único** `IntersectionObserver` é compartilhado por todos os elementos
@@ -82,18 +84,13 @@ function observe(element: Element, subscriber: Subscriber) {
 export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null)
 
-  // O elemento já nasce revelado em dois casos, decididos aqui e não dentro do
-  // efeito (setState síncrono em efeito causa render em cascata):
-  //
-  // - `prefers-reduced-motion: reduce` — o estado inicial oculto nunca chega a
-  //   ser aplicado, então não há transição a suprimir;
-  // - navegador sem `IntersectionObserver` — não faz sentido esconder conteúdo
-  //   esperando um gatilho que nunca vem.
-  const [revealed, setRevealed] = useState(
-    () =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined',
-  )
+  // Sob `prefers-reduced-motion: reduce` o elemento já nasce revelado — a
+  // classe oculta nunca chega a ser aplicada. A preferência vem de um hook
+  // seguro para o HTML pré-renderizado: na hidratação vale `false` (como no
+  // servidor) e em seguida assume o valor real.
+  const reducedMotion = usePrefersReducedMotion()
+  const [intersected, setIntersected] = useState(false)
+  const revealed = intersected || reducedMotion
 
   useEffect(() => {
     if (revealed) return
@@ -103,13 +100,20 @@ export function useReveal<T extends HTMLElement>() {
 
     let acknowledged = false
 
+    // Sem IntersectionObserver (navegador antigo) nada é observado e a rede
+    // de segurança revela tudo após o prazo — conteúdo nunca depende de
+    // animação para existir.
     const timeout = window.setTimeout(() => {
       if (acknowledged && element.getBoundingClientRect().bottom > 0) return
-      setRevealed(true)
+      setIntersected(true)
     }, REVEAL_FALLBACK_MS)
 
+    if (typeof IntersectionObserver === 'undefined') {
+      return () => window.clearTimeout(timeout)
+    }
+
     observe(element, {
-      reveal: () => setRevealed(true),
+      reveal: () => setIntersected(true),
       acknowledge: () => {
         acknowledged = true
       },

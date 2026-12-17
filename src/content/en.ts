@@ -2,16 +2,13 @@ import type { Dictionary } from './i18n'
 
 export const en: Dictionary = {
   hero: {
-    tagline: 'Film, Television & Theatre Actor',
-    ctaLabel: 'See Work',
+    title: 'Lucas Calzoni — film, television and theatre actor',
+    firstName: 'Lucas',
   },
   about: {
     statement: {
       accent: 'Acting',
       rest: ' has always found a way to be part of my life.',
-    },
-    plate: {
-      alt: 'Black-and-white studio portrait of Lucas Calzoni looking into the camera.',
     },
     bio: [
       'As a child, I discovered on my school’s stage a place where I could tell stories and see the world through different perspectives.',
@@ -63,10 +60,9 @@ export const en: Dictionary = {
     },
   },
   gallery: {
-    reelLabel: 'Reel',
+    reelHeading: 'Reel',
     reelPlayLabel: 'Watch the reel',
     reelTitle: "Actor's demo reel video",
-    reelPending: '[to be defined]',
     expandLabel: 'Enlarge photo',
     previous: 'Previous photo',
     next: 'Next photo',
@@ -82,14 +78,18 @@ export const en: Dictionary = {
       about: 'About',
       work: 'Work',
       gallery: 'Gallery',
+      reel: 'Reel',
       contact: 'Contact',
     },
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    menuLabel: 'Menu',
+    closeLabel: 'Close',
     menuTitle: 'Navigation menu',
     menuDescription: 'Navigation links and language toggle.',
   },
   footer: {
+    projects: 'For projects and bookings',
     backToTop: 'Back to top',
     developedByPrefix: 'Developed by',
     channelPending: '[to be defined]',
